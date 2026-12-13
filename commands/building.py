@@ -1,6 +1,6 @@
 """Building domain — craft, recipes, build, and build-site helpers."""
 
-from engine import display, dice, parser, tutorial, farming, masterwork
+from engine import display, dice, parser, farming, masterwork
 
 
 class BuildingMixin:
@@ -510,9 +510,9 @@ class BuildingMixin:
                         room_name=new_room.name, room_id=new_room.id,
                         direction=direction, anchor=anchor_room.name)
 
-        # Garden walkthrough on first build
+        # First patch of soil
         if "garden" in tmpl.get("structures", []):
-            tutorial.garden_walkthrough(self)
+            display.narrate("The soil is dark and warm.")
 
         # Workshop walkthrough on first build
         if "workshop" in tmpl.get("structures", []):
@@ -522,10 +522,7 @@ class BuildingMixin:
                 if recipe.get("requires_room") == "skerry_workshop" and recipe_id not in discovered:
                     discovered.append(recipe_id)
             print()
-            display.seed_speak("A proper workspace. Your people can CRAFT here — recipes that need")
-            display.seed_speak("precision tools. Assign someone to salvage in the junkyard and")
-            display.seed_speak("they'll haul materials here automatically.")
-            display.seed_speak("Type RECIPES to see what you can make, and QUEUE to set priorities.")
+            display.narrate("Light falls across the bare work bench.")
 
         # Apothecary walkthrough on first build
         if "apothecary" in tmpl.get("structures", []):

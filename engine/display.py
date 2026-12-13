@@ -111,7 +111,7 @@ def display_room(room, game_state):
         elif feather == "fed":
             narrate("Tiny white blooms ring the pad. The air smells like honey.")
         elif "wax_feather" in game_state.get("pack", []):
-            info("KEEP FEATHER to help you craft each day. Or FEED FEATHER for six motes.")
+            narrate("Near the fire, a drop of wax falls from your pack.")
 
     if game_state.get("bonded_with_seed", True):
         all_aspects = []
@@ -408,9 +408,11 @@ def display_help(phase, seed_name="Tuft"):
         ("SAVE", "Save the game"),
         ("QUIT", "Save and exit"),
         ("HELP", "Show this help"),
+        ("HINT", "Ask for a clue"),
     ]
 
     if phase == "prologue":
+        print("  BOND     Take hold of the thread")
         for cmd, desc in general:
             print(f"  {BOLD}{cmd:<28}{RESET} {desc}")
         divider()

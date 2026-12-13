@@ -1,49 +1,5 @@
-"""Interactive tutorial — world seed guides new players through Act 1 (prologue).
-
-After the prologue handoff, the tutorial is complete. All further guidance
-comes from one-shot contextual hints in command handlers (just-in-time hints).
-"""
-
+"""The opening is free play. Only HINT asks for help."""
 from engine import display
-
-
-def _exit_hint(game):
-    """Build a direction hint string from the current room's actual exits."""
-    if not game:
-        return "pick a direction"
-    room = game.current_room()
-    if not room or not room.exits:
-        return "pick a direction"
-    abbrev = {"north": "N", "south": "S", "east": "E", "west": "W",
-              "up": "UP", "down": "DOWN"}
-    dirs = [abbrev.get(d, d.upper()) for d in room.exits]
-    if len(dirs) == 1:
-        return dirs[0]
-    return ", ".join(dirs[:-1]) + ", or " + dirs[-1]
-
-
-STEPS = [
-    # Act 1 — Miria Prologue
-    "awakening",             # tendril reaches out, prompt to BOND
-    "naming",                # seed asks for a name (input captured in game loop)
-    "first_look",            # prompt to LOOK — teaches aspects + INVOKE
-    "invoke_practice",       # player INVOKEs an aspect
-    "scavenge_practice",     # player SCAVENGEs the junkyard
-    "scavenge_again",        # scavenge again without invoke, feel the difference
-    "movement",              # prompt to GO somewhere
-    "exploring",             # free exploration, encounter explorer at shelter
-    "check_seed",            # CHECK SKERRY — learn about domain overview
-    "handoff",               # switch focus to explorer → tutorial complete
-
-    "complete",
-]
-
-
-def _step_index(step):
-    try:
-        return STEPS.index(step)
-    except ValueError:
-        return len(STEPS) - 1
 
 
 def show_prologue_intro():
@@ -51,12 +7,22 @@ def show_prologue_intro():
     print()
     print(f"  {display.DIM}{'─' * 48}{display.RESET}")
     print()
-    display.info("  You wake in the dark. A ship drifts past in two big chunks.")
-    display.info("  A small hill floats by. Its trees still have green leaves.")
-    display.info("  This is the void. Lost bits of old worlds end up here.")
+    display.info("  You come to awareness in a sea of emptiness,")
+    display.info("  sensing nothing but still sensing.")
     print()
-    display.narrate("A thin green thread of light moves toward you.")
-    display.narrate("It beats like a heart. You feel a soft tug.")
+    display.info("  Between the worlds that were and the worlds that might be,")
+    display.info("  there is a space — vast, dark, full of drifting wreckage.")
+    display.info("  Shattered ships and uprooted earth, all dissolving slowly")
+    display.info("  into nothing.")
+    print()
+    print(f"  {display.DIM}{'─' * 48}{display.RESET}")
+    print()
+
+    display.narrate("Something reaches toward you through the dark — a thread")
+    display.narrate("of green light, thin and fragile. It pulses like a heartbeat.")
+    print()
+    display.narrate("It hesitates at the edge of your awareness, then presses")
+    display.narrate("gently against your thoughts. A warmth. An invitation.")
     print()
 
     display.seed_speak("... you. I can feel you.")
@@ -64,7 +30,7 @@ def show_prologue_intro():
     display.seed_speak("I've been alone so long. Please — let me in.")
     print()
 
-    _tutorial_prompt(f"Try {display.BOLD}BOND{display.BRIGHT_YELLOW} to let the light in.")
+    _tutorial_prompt(f"Try {display.BOLD}BOND{display.BRIGHT_YELLOW} to accept the connection.")
 
 
 def show_skip_message():
@@ -77,22 +43,10 @@ def show_skip_message():
 
 
 def after_command(cmd, args, game):
-    """Called after each command during the tutorial.
-
-    The world seed guides the player through the prologue, advancing when
-    appropriate. Returns True if the tutorial is complete.
-    """
-    # Don't show tutorial hints while player is responding to a compel
-    if getattr(game, "in_compel", False):
-        return False
-
-    step = game.state.get("tutorial_step", "awakening")
-
-    if step == "complete" or game.state.get("tutorial_complete"):
-        return True
-
-    # ── Act 1: Miria Prologue ──
-
+    state = game.state
+    if state.get("tutorial_complete") or game.in_compel:
+        return
+    step = state.get("tutorial_step", "awakening")
     if step == "awakening" and cmd == "bond":
         game.state["tutorial_step"] = "naming"
         print()
@@ -112,118 +66,29 @@ def after_command(cmd, args, game):
         display.seed_speak("I don't have a name. Not one anyone's given me.")
         display.seed_speak("What would you call me?")
         game.state["awaiting_world_seed_name"] = True
-        return False
-
-    if step == "first_look" and cmd == "look":
-        game.state["tutorial_step"] = "invoke_practice"
-        print()
-        display.seed_speak("Look at the piles of scrap. What can you use?")
-        room = game.current_room()
-        if room:
-            all_aspects = []
-            zone_aspect = game._get_zone_aspect(room)
-            if zone_aspect:
-                all_aspects.append(zone_aspect)
-            all_aspects.extend(room.aspects)
-            if all_aspects:
-                aspect_list = ". ".join(display.aspect_text(a) for a in all_aspects)
-                display.seed_speak(f"See those? {aspect_list}.")
-                display.seed_speak("Each clue is called an aspect. Use one to help you.")
-        display.seed_speak("You get three fate points each day.")
-        display.seed_speak("Spend one to help you find things in the trash.")
-        _tutorial_prompt("Type INVOKE TRASH.")
-        return False
-
-    if step == "invoke_practice" and cmd == "invoke":
-        if not game.pending_invoke_bonus and game.current_room().id == "skerry_junkyard" and game.current_character().fate_points > 0:
-            _tutorial_prompt("Try INVOKE TRASH.")
-            return False
-        game.state["tutorial_step"] = "scavenge_practice"
-        print()
-        display.seed_speak("Good! That clue will help on your next roll.")
-        _tutorial_prompt("Type SCAVENGE to look for things you can use.")
-        return False
-
-    if step == "scavenge_practice" and cmd == "scavenge":
-        game.state["tutorial_step"] = "scavenge_again"
-        print()
-        display.seed_speak("DC is the score you need. It goes up each time you dig.")
-        display.seed_speak("It gets easier again the next day.")
-        _tutorial_prompt("Try SCAVENGE again. This time you have no extra help.")
-        return False
-
-    if step == "scavenge_again" and cmd == "scavenge":
-        game.state["tutorial_step"] = "movement"
-        print()
-        display.seed_speak("Let's see the rest of our island.")
-        exits = _exit_hint(game)
-        _tutorial_prompt(f"Pick a direction — {exits}.")
-        return False
-
-    if step == "movement" and cmd == "go":
-        pre_loc = game.state.pop("_pre_cmd_location", None)
-        if pre_loc is not None and pre_loc == game.state.get("prologue_location"):
-            return False
-        room = game.current_room()
-        if room and "sevarik" in room.npcs:
-            _show_sevarik_encounter(game)
-        else:
-            print()
-            display.seed_speak("That's it. One step, then another. The skerry isn't")
-            display.seed_speak("big, but it's yours.")
-            print()
-            display.seed_speak("A cough! It came from the shelter north of the clearing.")
-            game.state["tutorial_step"] = "exploring"
-        return False
-
-    if step == "exploring" and cmd == "go":
-        room = game.current_room()
-        if room and "sevarik" in room.npcs:
-            _show_sevarik_encounter(game)
-        return False
-
-    if step == "check_seed" and cmd == "check":
-        if args != ["skerry"]:
-            _tutorial_prompt("Type CHECK SKERRY to see how our home is doing.")
-            return False
-        seed_name = game.state.get("world_seed_name", "Tuft")
-        explorer_name = game.state.get("explorer_name", "Sevarik")
-        print()
-        display.seed_speak("See? Through our bond, you can sense the whole skerry.")
-        display.seed_speak("Who's here, what's built, what we can still build.")
-        print()
-        display.seed_speak(f"Now... is it OK if I switch my focus to {explorer_name}?")
-        display.seed_speak("Now that you're here, it's safe to let him explore.")
-        _tutorial_prompt(f"SWITCH FOCUS TO {explorer_name.upper()} when you're ready.")
-        game.state["tutorial_step"] = "handoff"
-        return False
-
-    if step == "handoff" and cmd == "switch":
+    elif step == "handoff" and cmd == "switch":
         words = [w for w in args if w not in ("focus", "to")]
-        target = " ".join(words).lower() if words else ""
-        explorer_name = game.state.get("explorer_name", "Sevarik").lower()
-        if target in (explorer_name, "explorer"):
-            # Prologue complete — tutorial is done
-            game.state["tutorial_step"] = "complete"
-            game.state["tutorial_complete"] = True
+        if " ".join(words).lower() in ("explorer", game.explorer_name.lower()):
+            state["tutorial_step"] = "complete"
+            state["tutorial_complete"] = True
             game._transition_to_day1()
-            print()
-            display.seed_speak("From the shelter, go south twice to reach the landing pad.")
-            display.seed_speak("Type SEEK to see where you can go.")
-        return False
+    elif step not in ("awakening", "naming", "handoff") and cmd == "go":
+        room = game.current_room()
+        if room and "sevarik" in room.npcs:
+            _show_sevarik_encounter(game)
+        elif room and room.id == "skerry_central" and not state.get("heard_cough"):
+            display.narrate("You hear a cough. A door creaks in the wind.")
+            state["heard_cough"] = True
 
-    return False
-
-
-# ── Helper functions ──
 
 def _show_sevarik_encounter(game):
     """Player meets the explorer at the shelter. Triggers the split explanation."""
     seed_name = game.state.get("world_seed_name", "the seed")
     explorer_name = game.state.get("explorer_name", "Sevarik")
     print()
-    display.narrate("A man sits by the door. A scar runs down his cheek.")
-    display.narrate("He stands up when he sees you.")
+    display.narrate("A scarred man sits in the shelter's entrance, sharpening")
+    display.narrate("a makeshift blade on a chunk of salvaged stone. He rises")
+    display.narrate("as you approach — watchful, tense, but not hostile.")
     print()
     print(f"  {display.npc_name(explorer_name)}: \"You bonded with the world seed?\"")
     print(f"  {display.npc_name(explorer_name)}: \"And named it... {seed_name}?\"")
@@ -239,72 +104,58 @@ def _show_the_split(game):
     steward_name = game.state.get("steward_name", "Miria")
     display.divider()
     print()
-    display.seed_speak("This little island is our home. We call it the skerry.")
-    display.narrate(f"You are {display.GREEN}{steward_name}{display.RESET}. You build homes and care for the sick.")
-    display.narrate(f"{display.CYAN}{explorer_name}{display.RESET} can cross the void. He looks for lost people.")
-    display.seed_speak("I can help one of you at a time.")
-    _tutorial_prompt("Type CHECK SKERRY to see how our home is doing.")
-
-    game.state["tutorial_step"] = "check_seed"
-
-
-def get_current_hint(step, game_state=None, game=None):
-    """Show a world-seed-voiced hint for the current step (on resume)."""
-    gs = game_state or {}
-    seed_name = gs.get("world_seed_name", "the seed")
-    explorer_name = gs.get("explorer_name", "Sevarik")
-    steward_name = gs.get("steward_name", "Miria")
-
-    if step == "awakening":
-        display.narrate("A thread of green light pulses before you, waiting.")
-        _tutorial_prompt("Try BOND to let the light in.")
-    elif step == "naming":
-        display.seed_speak("I don't have a name. Not one anyone's given me.")
-        display.seed_speak("What would you call me?")
-        if game_state:
-            game_state["awaiting_world_seed_name"] = True
-    elif step == "first_look":
-        display.seed_speak("Open your eyes.")
-        _tutorial_prompt("Type LOOK to see what is here.")
-    elif step == "invoke_practice":
-        display.seed_speak("Try calling on one of those aspects.")
-        _tutorial_prompt("Try INVOKE TRASH. Then type SCAVENGE.")
-    elif step == "scavenge_practice":
-        display.seed_speak("You've got a bonus waiting. Put it to use.")
-        _tutorial_prompt("SCAVENGE to search for useful materials.")
-    elif step == "scavenge_again":
-        display.seed_speak("Try searching again, without invoking this time.")
-        _tutorial_prompt("SCAVENGE again to see how it feels without the bonus.")
-    elif step == "movement":
-        display.seed_speak("There are paths here. Pick a direction.")
-        exits = _exit_hint(game)
-        _tutorial_prompt(f"Pick a direction — {exits}.")
-    elif step == "exploring":
-        display.seed_speak("Find the shelter north of the clearing.")
-    elif step == "check_seed":
-        display.seed_speak("CHECK the skerry — you can see our whole domain through our bond.")
-        _tutorial_prompt("CHECK SKERRY.")
-    elif step == "handoff":
-        display.seed_speak(f"Is it OK if I switch my focus to {explorer_name}?")
-        _tutorial_prompt(f"SWITCH FOCUS TO {explorer_name.upper()} when you're ready.")
-
-
-def garden_walkthrough(game):
-    """One-time walkthrough when the garden is first built. Not gated — just informational."""
-    if game.state.get("garden_walkthrough_done"):
-        return
-    game.state["garden_walkthrough_done"] = True
-
-    display.seed_speak("Feel that warm soil! Let's grow some food.")
-    display.info("Type INV to see what you have. SURVEY shows your plots.")
-    display.info("Got reef grain? Try PLANT REEF GRAIN 1. Then PROBE PLOT 1.")
-    display.info("Each dawn brings new growth. HARVEST picks ripe crops.")
+    display.seed_speak("Listen. There's something you need to understand.")
     print()
-    display.seed_speak("Recruit a friend to help. They can plant seeds from your pack.")
-    display.info("Try SELECT 1 FOR SPEED. It grows fast but gives less food per bite.")
-    display.info("CROSS 1 WITH 2 uses up both plants to make new seeds.")
-    display.info("Each new seed has a tag. Use its tag to pick the one you want.")
-    display.info("With a storehouse, BANK 1 saves a copy. CHECK VAULT lists them.")
+
+    display.seed_speak("We can't survive here alone. Not for long. It takes")
+    display.seed_speak("a team.")
+    print()
+
+    display.narrate(f"You are {display.GREEN}{steward_name}{display.RESET} — a healer, an organizer, the one who")
+    display.narrate("keeps broken things alive. You tend the skerry: crafting,")
+    display.narrate("building, managing whoever else washes up here.")
+    print()
+
+    display.narrate(f"{display.CYAN}{explorer_name}{display.RESET} — the man before you — is a fighter, a scout.")
+    display.narrate("He steps off the edge into the void to scavenge resources,")
+    display.narrate("fight threats, and find survivors.")
+    print()
+
+    display.seed_speak("I can only focus on one of you at a time, though.")
+    display.seed_speak("Perhaps that will change later, as we expand the skerry.")
+    display.seed_speak("I'm limited in what I can protect, for now.")
+    print()
+
+    game.state["tutorial_step"] = "handoff"
+
+
+def hint(game):
+    """One local clue. Never list undiscovered places or outcomes."""
+    step = game.state.get("tutorial_step")
+    room = game.current_room()
+    if game.state["current_phase"] == "prologue":
+        if step == "awakening":
+            display.info("BOND lets the thread take hold.")
+        elif step == "handoff":
+            display.info("Use SWITCH and the scout's name to see through his eyes.")
+        elif room and room.id == "skerry_junkyard":
+            display.info("LOOK shows the exits. Type a direction to walk.")
+        else:
+            display.info("Someone on this island needs a hand. Look for a roof.")
+    elif game.in_combat:
+        display.info("You can ATTACK, DEFEND or RETREAT.")
+    elif room and room.id == "skerry_landing" and "wax_feather" in game.explorer.inventory:
+        display.info("KEEP or FEED works with the name of a find.")
+    elif room and room.id == "skerry_landing":
+        display.info("SEEK lets you sense the lights.")
+    elif room and room.zone != "skerry" and game._get_void_crossings(room):
+        display.info("SEEK HOME calls the thread back.")
+    elif room and room.id == "vw_root_wall":
+        display.info("What keeps the roots growing?")
+    elif room and room.role == "garden":
+        display.info("SURVEY shows what grows here.")
+    else:
+        display.info("LOOK at one thing that caught your eye.")
 
 
 def _tutorial_prompt(text):

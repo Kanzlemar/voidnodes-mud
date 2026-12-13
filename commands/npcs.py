@@ -375,8 +375,7 @@ class NpcsMixin:
         remaining = cap - current
         print()
         display.seed_speak(f"We have space for {remaining} more at the skerry.")
-        them = npc_name if npc_name else "them"
-        display.seed_speak(f"RECRUIT {them}, and I can bring them safely home with you.")
+
 
     def _recruit_retry_hint(self, name):
         if self.current_character().fate_points:

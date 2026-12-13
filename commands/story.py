@@ -8,46 +8,6 @@ from engine import display, dice, subtasks, farming
 class StoryMixin:
     """Mixin providing story scripting and event methods for the Game class."""
 
-    def _quest_room_hints(self, room):
-        """Lira gives contextual advice at quest locations if she's following."""
-        lira = self.npcs_db.get("lira")
-        if not lira or not lira.get("following"):
-            return
-        quest = self.state.get("quests", {}).get("verdant_bloom", {})
-        if quest.get("status") != "active":
-            return
-
-        inv = self.explorer.inventory
-
-        if room.id == "vw_root_wall" and not quest.get("roots_cleared"):
-            print()
-            if not quest.get("roots_weakened"):
-                if "resin" in inv:
-                    print(f"  {display.npc_name('Lira')}: \"Those roots are too damp to burn. But resin's")
-                    print(f"  flammable — coat them and a torch would catch. USE RESIN ON ROOTS.\"")
-                elif "basic_tools" in inv:
-                    print(f"  {display.npc_name('Lira')}: \"There's a Growth Controller west of here.")
-                    print(f"  Go WEST and USE BASIC TOOLS ON CONSOLE.\"")
-                else:
-                    print(f"  {display.npc_name('Lira')}: \"We need to get past these roots. The Growth")
-                    print(f"  Controller is west of here — GO WEST and USE BASIC TOOLS ON CONSOLE.")
-                    print(f"  Or coat these roots with resin — USE RESIN ON ROOTS — and burn through.\"")
-            else:
-                # Roots weakened, need fire
-                if "torch" in inv:
-                    print(f"  {display.npc_name('Lira')}: \"The roots are coated — they'll burn now.")
-                    print(f"  USE TORCH ON ROOTS to burn through.\" She hesitates.")
-                    print(f"  {display.npc_name('Lira')}: \"Be ready to move fast.\"")
-                else:
-                    print(f"  {display.npc_name('Lira')}: \"The resin's on — they'll catch now, but we need fire.")
-                    print(f"  We need a torch. CRAFT TORCH if you have luminous moss and wire.\"")
-
-        elif room.id == "vw_control" and not quest.get("roots_cleared"):
-            if "basic_tools" in inv:
-                print()
-                print(f"  {display.npc_name('Lira')}: \"This is the Growth Controller. USE BASIC TOOLS ON CONSOLE")
-                print(f"  — the logic board might still work.\"")
-
     def _lira_blocks_torch(self, item_id, room):
         """Lira stops you from torching her biodome if she hasn't been recruited.
 
@@ -456,7 +416,7 @@ class StoryMixin:
         self._deactivate_agent("steward")
 
         print()
-        display.phase_banner("explorer", day, self.explorer_name, self.steward_name)
+        display.info(f"Day {day} · {self.explorer_name}")
 
         # Show explorer starting location
         room = self.rooms.get(self.state["explorer_location"])
@@ -465,14 +425,4 @@ class StoryMixin:
             display.display_room(room, self.game_context())
 
         print()
-        display.display_status(self.explorer, "explorer", char_key="explorer",
-                               consequence_meta=self.state.get("consequence_meta", {}))
-        display.display_seed(self.seed.to_dict(), name=self.seed_name)
-
-        # World seed gives Sevarik direction
-        print()
-        display.seed_speak("Good. We have a steward. I'm stronger now.")
-        display.seed_speak("My green thread can take you to other worlds.")
-        print()
-
         self.save_game(silent=True)

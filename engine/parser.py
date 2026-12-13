@@ -54,6 +54,7 @@ COMMANDS = {
     "inventory": {"phases": ["explorer", "steward", "prologue"], "args": "none"},
     "status":    {"phases": ["explorer", "steward", "prologue"], "args": "none"},
     "check":     {"phases": ["explorer", "steward", "prologue"], "args": "required"},
+    "hint":      {"args": "none"},
     "help":      {"phases": ["explorer", "steward", "prologue"], "args": "none"},
     "save":      {"phases": ["explorer", "steward", "prologue"], "args": "none"},
     "done":      {"phases": ["explorer", "steward", "prologue"], "args": "none"},

@@ -21,7 +21,7 @@
             "type": "room",
             "id": "ws_loft"
         },
-        "discovery_text": "A white feather lies on the hot stone. The wax on its tip starts to drip. You smell honey. Try TAKE FEATHER.",
+        "discovery_text": "A white feather lies on the hot stone. The wax on its tip starts to drip. You smell honey.",
         "hint_sensory": "a white feather on a hot stone",
         "notice_dc": -10,
         "keep_effect": "You hang the feather by the fire. When the wax drips, the fire is hot. Your first craft roll at home each day gets +1.",

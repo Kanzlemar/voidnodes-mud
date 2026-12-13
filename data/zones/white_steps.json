@@ -23,7 +23,7 @@
         {
             "id": "ws_shore",
             "name": "The Salt Pool",
-            "description": "A wave runs up the sand. At the edge of the world, it stops. A goat bell rings high on the hill. White steps lead north. From here, SEEK HOME will take you back.",
+            "description": "A wave runs up the sand. At the edge of the world, it stops. A goat bell rings high on the hill. White steps lead north.",
             "zone": "white_steps",
             "exits": {
                 "up": "skerry_landing",

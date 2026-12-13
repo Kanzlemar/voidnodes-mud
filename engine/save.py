@@ -94,6 +94,13 @@ def load_game(slot_name):
 
 def _migrate_state(state):
     """Migrate old save data to current format."""
+    # Old worlds carry their own copies of room and item text.
+    feather = state.get("artifacts", {}).get("wax_feather", {})
+    if "discovery_text" in feather:
+        feather["discovery_text"] = feather["discovery_text"].removesuffix(" Try TAKE FEATHER.")
+    for room in state.get("zones", {}).get("white_steps", {}).get("rooms", []):
+        if room.get("id") == "ws_shore" and "description" in room:
+            room["description"] = room["description"].removesuffix(" From here, SEEK HOME will take you back.")
     # Rename homekeeper → steward
     if "homekeeper" in state and "steward" not in state:
         state["steward"] = state.pop("homekeeper")

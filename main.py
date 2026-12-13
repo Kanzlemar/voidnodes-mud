@@ -172,6 +172,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
 
     def new_game(self):
         """Initialize a new game from data files."""
+        self._resuming = False
         self.state = save.new_game_state()
         self._hydrate()
 
@@ -180,6 +181,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
 
     def load(self, slot_name):
         """Load a saved game."""
+        self._resuming = True
         self.state = save.load_game(slot_name)
         if not self.state:
             display.error(f"Could not load save '{slot_name}'.")
@@ -188,7 +190,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         display.success(f"\nLoaded save: {slot_name}")
         phase = self.state["current_phase"]
         if phase == "prologue":
-            display.narrate("Resuming tutorial...\n")
+            display.narrate("The thread stirs.\n")
         else:
             display.narrate(f"Day {self.state['day']}, {phase} phase.\n")
 
@@ -316,21 +318,16 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             self._destinations_shown_this_turn = False
 
             if step == "awakening":
-                # Player is in the void — don't discover or show the room yet.
-                # The bond is what gives perception and reveals the skerry.
-                pass
-            else:
-                # Resuming mid-tutorial: discover room, show it, show hint
-                if current_room:
-                    current_room.discover()
-                    display.display_room(current_room, self.game_context())
-                print()
-                # If resuming at exploring step while already at Sevarik's room,
-                # trigger the encounter immediately
-                if step == "exploring" and current_room and "sevarik" in current_room.npcs:
+                if getattr(self, "_resuming", False):
+                    tutorial.show_prologue_intro()
+            elif step == "naming":
+                self.state["awaiting_world_seed_name"] = True
+                display.seed_speak("What will you call me?")
+            elif current_room:
+                current_room.discover()
+                display.display_room(current_room, self.game_context())
+                if step != "handoff" and "sevarik" in current_room.npcs:
                     tutorial._show_sevarik_encounter(self)
-                else:
-                    tutorial.get_current_hint(step, self.state, game=self)
         else:
             # Ensure inactive agent is placed on the skerry
             inactive_role = "steward" if phase == "explorer" else "explorer"
@@ -338,21 +335,15 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             if inactive_id not in self.agents_db:
                 self._deactivate_agent(inactive_role)
 
-            display.phase_banner(phase, day, self.explorer_name, self.steward_name)
+            display.info(f"Day {day} · {self.explorer_name if phase == 'explorer' else self.steward_name}")
 
             # Show starting location
-            current_char = self.explorer if phase == "explorer" else self.steward
             loc_key = f"{phase}_location"
             current_room = self.rooms.get(self.state[loc_key])
             if current_room:
                 current_room.discover()
                 display.display_room(current_room, self.game_context())
-                if current_room.id == "skerry_landing":
-                    self._show_landing_pad_destinations(current_room)
-            char_key = "explorer" if phase == "explorer" else "steward"
-            display.display_status(current_char, phase, char_key=char_key,
-                                   consequence_meta=self.state.get("consequence_meta", {}))
-            display.display_seed(self.seed.to_dict(), name=self.seed_name)
+
             print()
 
         if self.in_combat:
@@ -387,12 +378,12 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                         continue
                     self.state["world_seed_name"] = name
                     self.state["awaiting_world_seed_name"] = False
-                    self.state["tutorial_step"] = "first_look"
+                    self.state["tutorial_step"] = "exploring"
                     print()
                     display.seed_speak(f"{name}.")
                     print()
                     display.seed_speak("I like that.")
-                    tutorial.get_current_hint("first_look", self.state)
+                    display.seed_speak("Open your eyes.")
                     continue
 
                 # Compel prompt — intercept before recruit/parser
@@ -464,6 +455,13 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
 
     def handle_command(self, cmd, args):
         """Route a parsed command to its handler."""
+        if self.state.get("tutorial_step") == "awakening" and not self.state.get("tutorial_complete"):
+            if cmd == "look":
+                display.narrate("A green thread beats against your wrist.")
+                return
+            if cmd not in ("help", "hint", "skip", "bond", "quit", "save"):
+                display.narrate("You reach out. Only the thread is near.")
+                return
         # Clear overflow confirmation if doing anything other than picking up the same item
         if cmd != "take":
             self._overflow_confirmed = None
@@ -635,6 +633,9 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         display.info("  To interact with objects, USE an item from your inventory on them.")
         display.info(f"  Example: {display.BOLD}USE BASIC_TOOLS{display.RESET}")
 
+    def cmd_hint(self, args):
+        tutorial.hint(self)
+
     def cmd_skip(self, args):
         if self.state["current_phase"] != "prologue":
             display.error("Nothing to skip.")
@@ -670,11 +671,19 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             print()
             display.narrate("And then it pulls.")
             print()
-            display.narrate("Bits of old ships fly past. You see a small island.")
-            display.narrate("Roots hang from it like loose bits of string.")
-            display.narrate("A green glow wraps the island in a bubble.")
+            display.narrate("The void blurs past you — wreckage, dust, the husks of")
+            display.narrate("dead ships — until something appears ahead. Small against")
+            display.narrate("the emptiness. A jagged chunk of earth and stone, floating")
+            display.narrate("in nothing, wrapped in a faint green shimmer like a bubble")
+            display.narrate("about to burst. Roots dangle from its underside. A few")
+            display.narrate("stubborn plants cling to the top.")
             print()
-            display.narrate("The light pulls you in. Your feet touch the ground.")
+            display.narrate("It's tiny. Fragile. The shimmer pulses in time with")
+            display.narrate("the tendril around you.")
+            print()
+            display.narrate("The tendril draws you through the membrane — a moment")
+            display.narrate("of warmth, of resistance — and then your feet find")
+            display.narrate("solid ground.")
             # Tutorial after_command handles room display and naming
         else:
             # Non-tutorial bond (defensive — shouldn't normally happen)

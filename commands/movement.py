@@ -119,7 +119,7 @@ class MovementMixin:
         print()
         example = next((aspect for _, aspect, spent in destinations if not spent), None)
         if example:
-            display.seed_speak(f"Pick words from a light above. Try SEEK {_aspect_hint_words(example)}.")
+            display.seed_speak("Seek a light by its words.")
         else:
             display.seed_speak("Bring a beacon to visit a place you cleared.")
         mote_cost = 1
@@ -189,7 +189,7 @@ class MovementMixin:
 
     def cmd_seek(self, args):
         if self.state["current_phase"] == "prologue":
-            display.seed_speak("Meet the scout in the shelter first.")
+            display.seed_speak("The thread holds you here.")
             return
         """Handle SEEK <aspect keywords> [IN VOID] — cross to a void node by its aspect."""
         if self.state["current_phase"] == "steward":
@@ -262,10 +262,6 @@ class MovementMixin:
             self._narrate_void_crossing(room, target_room)
 
         display.display_room(target_room, self.game_context())
-
-        # Show destinations if we just arrived at the landing pad
-        if target_room.id == "skerry_landing":
-            self._show_landing_pad_destinations(target_room)
 
         # Check for aggressive enemies (explorer only) + passive artifact discovery
         if self.state["current_phase"] == "explorer":
@@ -386,7 +382,7 @@ class MovementMixin:
     def cmd_enter(self, args):
         """Handle ENTER VOID — legacy command, redirects to SEEK."""
         if self.state["current_phase"] == "prologue":
-            display.seed_speak("Meet the scout in the shelter first.")
+            display.seed_speak("The thread holds you here.")
             return
         if self.state["current_phase"] == "steward":
             self._wrong_phase_narrate("explorer", "void")
@@ -496,17 +492,13 @@ class MovementMixin:
             display.narrate("The void stretches before you.")
             if target_room.zone == "skerry":
                 display.seed_speak("Are you ready to come home?")
-                display.info("  SEEK HOME to return.")
+                display.narrate("The thread tugs at your wrist.")
             elif self._is_zone_depleted(target_room.zone):
                 display.seed_speak("Use SEEK with a beacon to go back.")
             else:
                 aspect = self._get_zone_aspect_for_zone(target_room.zone)
                 if aspect:
                     display.seed_speak(f"I sense it — {display.aspect_text(aspect)}")
-                    hint_words = _aspect_hint_words(aspect)
-                    display.info(f"  SEEK {hint_words} to follow it.")
-                else:
-                    display.info("  Use SEEK to cross.")
             return
 
         if self.state["current_phase"] == "explorer" and self._is_zone_depleted(room.zone) and room.id == self.state["zones"][room.zone]["entry_room"]:
@@ -539,23 +531,6 @@ class MovementMixin:
 
         display.display_room(target_room, self.game_context())
 
-        # Show destinations if we just arrived at the landing pad
-        if target_id == "skerry_landing":
-            self._show_landing_pad_destinations(target_room)
-
-        # Contextual quest hints on room entry
-        self._quest_room_hints(target_room)
-
-        # Seed senses a survivor — hint to TALK (fires once, first non-recruited NPC)
-        if not self.state.get("_npc_talk_hint_shown"):
-            for npc_id in target_room.npcs:
-                npc = self.npcs_db.get(npc_id)
-                if npc and not npc.get("recruited"):
-                    self.state["_npc_talk_hint_shown"] = True
-                    print()
-                    display.seed_speak("I sense a survivor here. Someone who knows this place.")
-                    display.seed_speak("GREET them — they might know something useful.")
-                    break
 
         # Check for aggressive enemies (explorer only) + passive artifact discovery
         if self.state["current_phase"] == "explorer":
@@ -572,24 +547,6 @@ class MovementMixin:
                     mark_social_compel_used(self, social_compel["aspect"])
                     self._present_compel(social_compel)
                     return
-
-        # First-visit building hints (steward phase, skerry buildings)
-        if self.state["current_phase"] == "steward" and target_room.zone == "skerry":
-            visited_key = f"_visited_{target_room.id}"
-            if not self.state.get(visited_key) and target_room.role:
-                self.state[visited_key] = True
-                _BUILDING_HINTS = {
-                    "craft": "This is your workshop. CRAFT items here, or ASSIGN someone and set a QUEUE for them to follow.",
-                    "salvage": "The junkyard. ASSIGN someone to salvage — they'll sort and strip materials.",
-                    "garden": "A garden! PLANT specimens here, and ASSIGN someone to tend the plots.",
-                    "guard": "A lookout post. ASSIGN someone to watch for threats.",
-                    "storage": "The storehouse. CHECK STORES to see food supplies, CHECK VAULT for seeds.",
-                    "healing": "An apothecary. HEAL for injuries, or ASSIGN a healer.",
-                }
-                hint = _BUILDING_HINTS.get(target_room.role)
-                if hint:
-                    print()
-                    display.seed_speak(hint)
 
         # World seed flavor message occasionally (skerry only — not useful mid-exploration)
         room = self.current_room()
