@@ -4,7 +4,9 @@ Want to help? Start with the [issue queue](https://github.com/eleanorkonik/voidn
 
 A text-based adventure game you play by typing commands in your terminal. No graphics, no mouse — just you, a blinking cursor, and a world of floating islands in an endless void.
 
-You control two characters. **Sevarik** explores dangerous zones full of enemies, survivors, and magical artifacts. **Miria** stays home on a floating island called the skerry, where she builds, crafts, and manages the people Sevarik brings back. You can switch between them when it is safe.
+**Today**, one player can switch between two characters. **The alpha goal** is for 1–4 people to share a world. Each person can play either role and switch off. Both roles should be fun on their own.
+
+**Sevarik** explores dangerous zones full of enemies, survivors, and magical artifacts. **Miria** stays home on a floating island called the skerry, where she builds, crafts, and manages the people Sevarik brings back. You can switch between them when it is safe.
 
 The game uses dice rolls behind the scenes (like a tabletop RPG), so the same fight or conversation can play out differently each time. There's no single right path — explore zones in any order, recruit who you want, and decide whether to keep powerful artifacts or sacrifice them to grow your living World Seed.
 

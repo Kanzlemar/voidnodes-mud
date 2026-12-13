@@ -33,7 +33,7 @@ Preserve the original opening and its inline `BOND` prompt. Let players leave th
 
 ## 4. Use simple words for hard choices
 
-Aim for US grade 3 in new player text, including errors, help, and dialogue. Use concrete details and short sentences. Teach a new word through its effect. Keep the characters' voices distinct.
+Target US grade 3 across both roles. This includes the tutorial, room text, dialogue, choices, handoffs, help, errors, and retries. Preserve the original opening and its BOND prompt. Check comprehension in play. Can a reader tell what happened, what is at stake, and what they might try next? A reading score alone cannot answer that. Use concrete details and short sentences. Teach a new word through its effect. Keep the characters' voices distinct.
 
 Give the player enough information to reason. Explain a known cost, a risk of losing something, or a choice that cannot be undone before commitment. Let the exact reward be a discovery. Afterward, show the result in the world.
 
@@ -74,3 +74,21 @@ Test with temporary worlds. Check an older save and a fresh one. Play past the r
 A command that seems obvious to a first-time player is evidence about the writing and the parser. Reproduce the exact moment. Try a small fix, then test a nearby command that should behave differently.
 
 Keep playtest logging opt-in. Respect the limits of the record. An unknown action marked `other` cannot tell us what someone typed. A command that ran may still have confused them. Use synthetic examples in public issues and tests. Keep private logs, player details, and real saves out of the repository.
+
+## 11. Let one to four people play either side
+
+**Voidnodes must work for one, two, three, or four people in one shared world.** Each person can choose steward or explorer, stick with that role, switch sides, or take over from a friend. Two roles do not set a two-player limit. Nobody should have to fill an unwanted job so the others can play.
+
+Each side needs its own reasons to come back.
+
+- **Steward.** Make a plan for the skerry, try it, and see the place change. A broken fence and a cold night might compete for the same wood. Can you mend the gap, move the flock, or find another way to keep warm?
+- **Explorer.** Read the signs, weigh a risk, and decide what to bring home. A trail splits as the tide comes in. One set of tracks leads uphill. The other stops at the water. How much time will you spend on each?
+- **Together.** Work on one side should open choices on the other. A new rope bridge might change which paths are within reach. A cutting brought home might give the steward a new crop to breed.
+
+Make switches clear and safe. Show who is acting and what they take over. Keep people, items, jobs, costs, and unfinished work consistent. If a switch must wait, tell the player why. Coming back after a break should never cost someone their work.
+
+### How we judge the alpha
+
+Play each group size from a fresh start and again from a save. Try a group that prefers the same role as well as a mixed group. Let everyone try both roles and hand a task back. Check that no action, cost, or reward happens twice.
+
+Ask each player **“What did you decide? What changed? What would you try next?”** Ask when they felt stuck, idle, or busy with chores. If the steward waits for the explorer to have the adventure, or the explorer just runs errands for the steward, the design needs another pass. Automated tests can check state. People tell us whether they want another turn.
