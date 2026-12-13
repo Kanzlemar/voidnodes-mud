@@ -79,6 +79,11 @@ Keep playtest logging opt-in. Respect the limits of the record. An unknown actio
 
 **Voidnodes must work for one, two, three, or four people in one shared world.** Each person can choose steward or explorer, stick with that role, switch sides, or take over from a friend. Two roles do not set a two-player limit. Nobody should have to fill an unwanted job so the others can play.
 
+Support both ways to play for groups of two, three, and four.
+
+- **One terminal, taking turns.** Pass control in the text stream. Make it clear whose turn it is, where they are, and what is still in progress. Passing the keyboard and switching roles are separate choices.
+- **Separate terminals, one live world.** Let each player act from their own prompt. A switch on my terminal must leave your role alone. If we both reach for the last coil of rope, only one of us gets it. Tell the other what happened. Let a player reconnect without replaying a turn.
+
 Each side needs its own reasons to come back.
 
 - **Steward.** Make a plan for the skerry, try it, and see the place change. A broken fence and a cold night might compete for the same wood. Can you mend the gap, move the flock, or find another way to keep warm?
@@ -89,6 +94,6 @@ Make switches clear and safe. Show who is acting and what they take over. Keep p
 
 ### How we judge the alpha
 
-Play each group size from a fresh start and again from a save. Try a group that prefers the same role as well as a mixed group. Let everyone try both roles and hand a task back. Check that no action, cost, or reward happens twice.
+Test solo, then test both ways of playing at each group size from two through four. Start fresh and resume from a save for all seven cases. Try a group that prefers the same role as well as a mixed group. Let everyone try both roles and hand a task back. Check that no action, cost, or reward happens twice.
 
 Ask each player **“What did you decide? What changed? What would you try next?”** Ask when they felt stuck, idle, or busy with chores. If the steward waits for the explorer to have the adventure, or the explorer just runs errands for the steward, the design needs another pass. Automated tests can check state. People tell us whether they want another turn.

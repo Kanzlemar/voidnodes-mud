@@ -17,7 +17,7 @@ Read [DESIGN.md](DESIGN.md) before changing what players see or do. If the game 
 - Use roles and stable IDs. Tuft, Miria and Sevarik are defaults. Recruit people on the skerry and assign jobs.
 - Give players clues they can use without knowing an old story. Let choices have visible effects.
 - Preserve older worlds. Use temporary saves and synthetic data. Never post real saves, private notes or personal details.
-- Design for 1–4 people sharing a world. Everyone can choose either role, stay with it or switch. Give each role its own goals, hard choices and visible results. Check who has to wait. See [the role and group tests](DESIGN.md#11-let-one-to-four-people-play-either-side).
+- Design for 1–4 people sharing a world. Support both shared-terminal turns and simultaneous play on separate terminals. Everyone can choose either role, stay with it or switch. Give each role its own goals, hard choices and visible results. Check who has to wait. See [the role and group tests](DESIGN.md#11-let-one-to-four-people-play-either-side).
 
 ## Hand off your work
 
