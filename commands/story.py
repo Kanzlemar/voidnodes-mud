@@ -221,9 +221,6 @@ class StoryMixin:
             task_name = self._role_to_task(room.role)
             workers = [self.npcs_db[nid] for nid in self.state.get("recruited_npcs", [])
                        if self.npcs_db.get(nid, {}).get("assignment") == task_name]
-            if not workers:
-                continue
-
             # Garden pre-step: base growth ticks (time passing, not an NPC action)
             if room.role == "garden":
                 plots = self.skerry.get_garden_plots_for_room(room.id)
@@ -234,6 +231,9 @@ class StoryMixin:
                         msg = f"  Plot {plot_id}: {plot['plant'].get('name')} is ready!"
                         display.success(msg)
                         reports.append(msg)
+
+            if not workers:
+                continue
 
             # Run subtask queue
             results = subtasks.run_room_subtasks(self, room, workers)

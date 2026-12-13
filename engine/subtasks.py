@@ -95,7 +95,7 @@ def _has_empty_plots_and_specimens(game, room, npc):
     if not has_empty:
         return False
     specimen_ids = [item_id for item_id in game.steward.inventory
-                    if farming.is_specimen(item_id)]
+                    if item_id in game.specimens_db]
     return len(specimen_ids) > 0
 
 
@@ -241,12 +241,12 @@ def _handler_plant_seeds(game, room, npc, shifts):
     plots = _garden_plots_for_room(game, room)
     day = game.state["day"]
     specimen_ids = [item_id for item_id in game.steward.inventory
-                    if farming.is_specimen(item_id)]
-    planted = farming.npc_auto_plant(plots, specimen_ids, day)
+                    if item_id in game.specimens_db]
+    planted = farming.npc_auto_plant(plots, specimen_ids, day, game.specimens_db)
     messages = []
     for plot_id, spec_id in planted:
-        game.steward.remove_from_inventory(spec_id)
-        spec = game.specimens_db.get(spec_id, {})
+        spec = game.specimens_db[spec_id]
+        game._use_seed(game.steward, spec_id)
         spec_name = spec.get("name", spec_id)
         messages.append(f"Planted {spec_name} in plot {plot_id}.")
     return messages

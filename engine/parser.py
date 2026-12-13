@@ -143,7 +143,7 @@ def parse(raw_input):
     # Handle multi-word commands: "cross pollinate" / "cross-pollinate" → "cross-pollinate"
     if verb == "cross" and args and args[0] == "pollinate":
         return "cross-pollinate", args[1:]
-    if verb == "cross-pollinate":
+    if verb == "cross-pollinate" or (verb == "cross" and args and args[0].isdigit()):
         return "cross-pollinate", args
 
     # Handle CHECK STORES as a subcommand

@@ -295,36 +295,16 @@ def garden_walkthrough(game):
         return
     game.state["garden_walkthrough_done"] = True
 
-    seed_name = game.state.get("world_seed_name", "Tuft")
+    display.seed_speak("Feel that warm soil! Let's grow some food.")
+    display.info("Type INV to see what you have. SURVEY shows your plots.")
+    display.info("Got reef grain? Try PLANT REEF GRAIN 1. Then PROBE PLOT 1.")
+    display.info("Each dawn brings new growth. HARVEST picks ripe crops.")
     print()
-    display.seed_speak("A garden! I can feel the soil already.")
-    display.seed_speak("Let me show you how this works.")
-    print()
-
-    display.seed_speak("You brought specimens back from the void — alien plants")
-    display.seed_speak("that grow in my light. Each one is different.")
-    print()
-
-    display.seed_speak("PLANT <specimen> <plot#> puts a specimen in a plot.")
-    display.seed_speak("SURVEY shows all your plots and what's growing.")
-    display.seed_speak("HARVEST <plot#> collects food when a plant is ready.")
-    display.seed_speak("STORE <item> moves harvested food into long-term storage.")
-    print()
-
-    display.seed_speak("Assigned NPCs will plant and harvest automatically,")
-    display.seed_speak("but breeding is your job.")
-    print()
-
-    display.seed_speak("CROSS-POLLINATE <plot> <plot> mixes two plants' traits.")
-    display.seed_speak("SELECT <plot> <trait> pushes a trait in one direction.")
-    display.seed_speak("Each specimen type has its own tricks — PROBE a specimen")
-    display.seed_speak("to see what's possible.")
-    print()
-
-    display.seed_speak("CHECK STORES to see your food supply.")
-    display.seed_speak("CHECK VAULT for banked specimens.")
-    display.seed_speak("Keep the colony fed, and they'll be happy. Let them starve...")
-    display.seed_speak("well. Don't.")
+    display.seed_speak("Recruit a friend to help. They can plant seeds from your pack.")
+    display.info("Try SELECT 1 FOR SPEED. It grows fast but gives less food per bite.")
+    display.info("CROSS 1 WITH 2 uses up both plants to make new seeds.")
+    display.info("Each new seed has a tag. Use its tag to pick the one you want.")
+    display.info("With a storehouse, BANK 1 saves a copy. CHECK VAULT lists them.")
 
 
 def _tutorial_prompt(text):

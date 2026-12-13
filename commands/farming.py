@@ -6,6 +6,24 @@ from engine import display, farming
 class FarmingMixin:
     """Mixin providing farming and garden commands for the Game class."""
 
+    def _pack_seed(self, line):
+        """Keep one snapshot per loose seed. Dropping it moves its tag."""
+        number = self.state.get("last_packet", 0) + 1
+        self.state["last_packet"] = number
+        tag = f"s{number:03d}"
+        self.state["seed_packets"][tag] = line
+        spec = farming.packet_info(tag, line)
+        self.specimens_db[tag] = spec
+        self.current_character().add_to_inventory(tag)
+        display.success(f"{spec['name']} — Gen {line['generation']}")
+        display.info(f"Try PROBE {tag.upper()} or PLANT {tag.upper()}.")
+        return tag
+
+    def _use_seed(self, char, tag):
+        char.remove_from_inventory(tag)
+        if self.state["seed_packets"].pop(tag, None) is not None:
+            self.specimens_db.pop(tag)
+
     def _current_garden_plots(self):
         """Get plots for the current room's garden, or all plots if not in a garden."""
         room = self.current_room()
@@ -31,7 +49,11 @@ class FarmingMixin:
 
         # Check if last arg is a number (plot ID)
         if len(args) > 1 and args[-1].isdigit():
-            plot_id = int(args[-1])
+            try:
+                plot_id = int(args[-1])
+            except ValueError:
+                display.error("Pick a plot. Try PLANT REEF 1.")
+                return
             specimen_target = " ".join(args[:-1]).lower()
 
         # Find specimen in inventory
@@ -54,7 +76,7 @@ class FarmingMixin:
 
         # Find target plot (specified or first empty)
         target_plot = None
-        if plot_id:
+        if plot_id is not None:
             target_plot = self.skerry.get_plot(plot_id)
             if not target_plot:
                 display.error(f"No plot {plot_id}.")
@@ -71,9 +93,9 @@ class FarmingMixin:
                 display.error("All plots are occupied. UPROOT one first.")
                 return
 
-        if farming.plant_specimen(target_plot, found_id, self.state["day"]):
-            char.remove_from_inventory(found_id)
-            spec = self.specimens_db.get(found_id, {})
+        if farming.plant_specimen(target_plot, found_id, self.state["day"], self.specimens_db):
+            spec = self.specimens_db[found_id]
+            self._use_seed(char, found_id)
             display.success(f"Planted {spec.get('name', found_id)} in plot {target_plot['id']}.")
             self._log_event("specimen_planted", comic_weight=2,
                             specimen=spec.get("name", found_id),
@@ -266,10 +288,7 @@ class FarmingMixin:
             display.error(f"{plant['name']} ({plant['specimen_type']}) doesn't support CLONE.")
             return
 
-        clone = farming.clone_plant(plant)
-        # Store the clone as a specimen in inventory (plantable later)
-        self.current_character().add_to_inventory(plant["specimen_id"])
-        display.success(f"Cloned {plant['name']}. Specimen added to inventory.")
+        self._pack_seed(farming.clone_plant(plant))
         if plant["traits"].get("uniformity", 5) >= 7:
             display.warning("  Warning: High uniformity — clones share all vulnerabilities.")
 
@@ -281,28 +300,16 @@ class FarmingMixin:
         if not self.skerry.has_structure("garden"):
             display.error("No garden built.")
             return
-        if len(args) < 3:
-            display.error("CROSS-POLLINATE <plot> WITH <plot>  (e.g., CROSS 1 WITH 3)")
+        if len(args) != 3 or args[1] != "with" or not args[0].isdigit() or not args[2].isdigit():
+            display.error("Pick two plots. Try CROSS 1 WITH 2.")
             return
-
         try:
-            plot_a_id = int(args[0])
+            plot_a_id, plot_b_id = int(args[0]), int(args[2])
         except ValueError:
-            display.error("CROSS-POLLINATE <plot number> WITH <plot number>")
+            display.error("Pick two plots. Try CROSS 1 WITH 2.")
             return
-
-        # Skip "with" keyword
-        remaining = args[1:]
-        if remaining and remaining[0] == "with":
-            remaining = remaining[1:]
-        if not remaining:
-            display.error("CROSS-POLLINATE <plot> WITH <plot>")
-            return
-
-        try:
-            plot_b_id = int(remaining[0])
-        except ValueError:
-            display.error("CROSS-POLLINATE <plot number> WITH <plot number>")
+        if plot_a_id == plot_b_id:
+            display.error("Pick two different plots. Try CROSS 1 WITH 2.")
             return
 
         plot_a = self.skerry.get_plot(plot_a_id)
@@ -330,17 +337,14 @@ class FarmingMixin:
         plot_a["plant"] = None
         plot_b["plant"] = None
 
-        display.success(f"Cross-pollinated {plant_a['name']} with {plant_b['name']}.")
-        display.narrate(f"  Both plants sacrificed. Produced {len(offspring)} new seed{'s' if len(offspring) != 1 else ''}.")
+        display.success(f"You crossed {plant_a['name']} with {plant_b['name']}.")
+        display.narrate("Both plots are empty now. Check your new seeds.")
         self._log_event("cross_pollinate", comic_weight=3,
                         parent_a=plant_a["name"], parent_b=plant_b["name"],
                         offspring_count=len(offspring))
 
-        # Add offspring to seed vault or inventory
         for child in offspring:
-            # Store as their parent specimen_id (plantable)
-            self.current_character().add_to_inventory(child["specimen_id"])
-            display.info(f"  New seed: {child['name']} (Gen {child['generation']})")
+            self._pack_seed(child)
 
         if reason and "reduced fertility" in reason.lower():
             display.warning(f"  {reason}")
@@ -396,8 +400,7 @@ class FarmingMixin:
 
         entry = farming.withdraw_specimen(self.skerry.seed_vault, index)
         if entry:
-            self.current_character().add_to_inventory(entry["specimen_id"])
-            display.success(f"Withdrew {entry['name']} from the seed vault. Added to inventory.")
+            self._pack_seed(entry)
             self._log_event("specimen_withdrawn", comic_weight=1,
                             specimen=entry["name"])
         else:

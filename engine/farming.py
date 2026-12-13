@@ -155,12 +155,8 @@ def harvest_food(specimen, generation=1):
 def add_to_stores(food_stores, food_item, day, quantity=None):
     """Add food to the colony's food stores."""
     qty = quantity if quantity is not None else food_item.get("quantity", 1)
-    # Check if we already have this food type stored on same day
-    for entry in food_stores:
-        if entry["item_id"] == food_item["id"] and entry["day_stored"] == day:
-            entry["quantity"] += qty
-            return
-    food_stores.append({
+    # Two harvests on the same day may differ in nutrition or shelf life.
+    batch = {
         "item_id": food_item["id"],
         "name": food_item.get("name", food_item["id"].replace("_", " ").title()),
         "quantity": qty,
@@ -169,7 +165,12 @@ def add_to_stores(food_stores, food_item, day, quantity=None):
         "pleasure": food_item.get("pleasure", 3),
         "variety_category": food_item.get("variety_category", "preserved"),
         "day_stored": day,
-    })
+    }
+    for entry in food_stores:
+        if all(entry.get(k) == v for k, v in batch.items() if k != "quantity"):
+            entry["quantity"] += qty
+            return
+    food_stores.append(batch)
 
 
 def consume_food(food_stores, calories_needed, current_day):
@@ -285,21 +286,27 @@ def make_empty_plot(plot_id):
     }
 
 
-def plant_specimen(plot, specimen_id, day):
+def packet_info(packet_id, line):
+    """Overlay the saved traits on a wild type, without editing the shared catalog."""
+    base = get_specimen(line["specimen_id"])
+    return {**base, **line, "name": f"{base['name']} [{packet_id.upper()}]"}
+
+
+def plant_specimen(plot, specimen_id, day, catalog=None):
     """Plant a specimen in a plot. Returns True if successful."""
     if plot["plant"] is not None:
         return False
-    specimen = get_specimen(specimen_id)
+    specimen = (catalog if catalog is not None else load_specimens()).get(specimen_id)
     if not specimen:
         return False
     plot["plant"] = {
-        "specimen_id": specimen_id,
+        "specimen_id": specimen.get("specimen_id", specimen_id),
         "planted_day": day,
         "growth": 0,
         "growth_needed": effective_growth_time(specimen),
         "traits": copy.deepcopy(specimen["traits"]),
         "hidden_traits": copy.deepcopy(specimen.get("hidden_traits", {})),
-        "generation": 1,
+        "generation": specimen.get("generation", 1),
         "name": specimen["name"],
         "specimen_type": specimen["specimen_type"],
         "family": specimen["family"],
@@ -361,7 +368,7 @@ def advance_growth(plots, gardening_npc_count):
 
 # ── NPC Auto-Farming ─────────────────────────────────────────
 
-def npc_auto_plant(plots, available_specimens, day):
+def npc_auto_plant(plots, available_specimens, day, catalog=None):
     """NPCs plant available specimens in empty plots.
 
     available_specimens: list of specimen_ids in stores/inventory.
@@ -372,7 +379,7 @@ def npc_auto_plant(plots, available_specimens, day):
     for plot in plots:
         if plot["plant"] is None and specimens_left:
             spec_id = specimens_left.pop(0)
-            if plant_specimen(plot, spec_id, day):
+            if plant_specimen(plot, spec_id, day, catalog):
                 planted.append((plot["id"], spec_id))
     return planted
 

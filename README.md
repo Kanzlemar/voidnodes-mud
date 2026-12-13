@@ -8,7 +8,9 @@ The game uses dice rolls behind the scenes (like a tabletop RPG), so the same fi
 
 ## Getting Started
 
-**Requirements:** Python 3 (no other dependencies needed)
+See [Your first trip](PLAY.md) for a short walk through the game.
+
+**Requirements:** Python 3.10+ (no other dependencies needed)
 
 ```bash
 # Clone the repo
@@ -62,6 +64,7 @@ The World Seed is a living magical entity that anchors your home island. You gro
 2. **Coral Thicket** (medium) — A bioluminescent ecosystem. Stranger creatures here.
 3. **Frozen Wreck** (hard) — An ancient ship locked in void-ice. The biggest challenges and choices.
 4. **Verdant Wreck** — Roots block the path. Can you find a way through?
+5. **White Steps** — The sun beats down. A white feather sticks to your hand.
 
 ## For Parents
 

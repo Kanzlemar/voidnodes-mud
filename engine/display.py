@@ -127,7 +127,7 @@ def display_room(room, game_state):
         items = game_state.get("items_db", {})
         artifacts = game_state.get("artifacts_db", {})
         from engine.farming import load_specimens
-        specimens = load_specimens()
+        specimens = game_state.get("specimens_db") or load_specimens()
         from collections import Counter
         # Count items by ID for stacking
         item_counts = Counter(room.items)
@@ -467,7 +467,7 @@ def display_help(phase, seed_name="Tuft"):
         ("UPROOT <plot>", "Remove a plant from a plot"),
         ("STORE <food>", "Move food to stores"),
         ("SELECT <plot> FOR <trait>", "Pick a trait to pass on"),
-        ("CROSS <plot> WITH <plot>", "Cross-pollinate two plants"),
+        ("CROSS <plot> WITH <plot>", "Use up both plants to make new seeds"),
         ("CLONE <plot>", "Clone a cutting/transplant"),
         ("BANK <plot>", "Store plant genetics in vault"),
         ("WITHDRAW <#>", "Retrieve specimen from vault"),
@@ -723,6 +723,8 @@ def display_probe_plant(plant, plot_id):
 def display_probe_specimen(specimen):
     """Display a detailed PROBE view of a specimen item."""
     header(specimen["name"])
+    if "generation" in specimen:
+        print(f"  Gen {specimen['generation']}")
     print(f"  Type: {specimen['specimen_type']} | Family: {specimen['family']}")
     print(f"  Origin: {specimen['origin'].replace('_', ' ').title()}")
     print(f"  Compat: {specimen['compatibility_group']}")
@@ -741,7 +743,8 @@ def display_probe_specimen(specimen):
     from engine.farming import get_allowed_breeding
     allowed = get_allowed_breeding(specimen["specimen_type"])
     print(f"\n  Breed: {', '.join(a.upper() for a in allowed)}")
-    print(f"  Growth time: {specimen['growth_time']} days | Base yield: {specimen['base_yield']}")
+    from engine.farming import effective_growth_time
+    print(f"  Days to grow on its own: {effective_growth_time(specimen)}")
 
 
 def display_slot_usage(used, capacity):

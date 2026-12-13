@@ -216,7 +216,9 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         self.events_db = self.state.get("events", {})
         self.npcs_db = self.state.get("npcs", {})
         self.agents_db = self.state.get("agents", {})
-        self.specimens_db = farming.load_specimens()
+        self.specimens_db = farming.load_specimens().copy()
+        for tag, line in self.state.setdefault("seed_packets", {}).items():
+            self.specimens_db[tag] = farming.packet_info(tag, line)
         self.scene_invoked_aspects = set(self.state.get("scene_invoked_aspects", []))
 
         # Old saves dropped cleared interiors from memory. Keep their saved
@@ -501,6 +503,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
     def game_context(self):
         return {
             "pack": self.current_character().inventory,
+            "specimens_db": self.specimens_db,
             "items_db": self.items_db,
             "artifacts_db": self.artifacts_db,
             "npcs_db": self.npcs_db,
