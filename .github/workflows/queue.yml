@@ -1,0 +1,50 @@
+name: Set up issue queue
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/queue.yml']
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  setup:
+    if: github.repository == 'eleanorkonik/voidnodes-mud' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Create missing labels and milestones and fill empty assignments
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          labels=$(gh api --paginate "$repo/labels?per_page=100" --jq '.[].name')
+          while IFS='|' read -r name color description; do
+            if ! grep -Fxq "$name" <<< "$labels"; then
+              gh api "$repo/labels" -f name="$name" -f color="$color" -f description="$description" --silent
+            fi
+          done <<'LABELS'
+          priority: critical|b60205|Data loss or a release blocker
+          claimed|fbca04|A contributor is working on this
+          needs review|5319e7|A pull request is ready for review
+          LABELS
+          milestones=$(gh api --paginate --slurp "$repo/milestones?state=all&per_page=100")
+          setup_group() {
+            local title="$1" description="$2" number current i
+            shift 2
+            number=$(jq -r --arg title "$title" '.[][] | select(.title == $title) | .number' <<< "$milestones")
+            if [[ -z "$number" ]]; then
+              number=$(gh api "$repo/milestones" -f title="$title" -f description="$description" --jq .number)
+            fi
+            for i in "$@"; do
+              current=$(gh api "$repo/issues/$i" --jq '.milestone.number // 0')
+              if [[ "$current" == 0 ]]; then
+                gh api -X PATCH "$repo/issues/$i" -F milestone="$number" --silent
+              fi
+            done
+          }
+          setup_group 'Playable alpha' 'A tested first rescue, return, job, save, second trip and play guide.' 1 2 3 4 5 6 7 8
+          setup_group 'After alpha' 'Working animals, wool and a second story fragment.' 9 10 11
