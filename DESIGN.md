@@ -1,0 +1,76 @@
+# Voidnodes design principles
+
+A player should be able to read a room, form a plan, type it in their own words, and see what changed. The joy is in figuring out the world. The game owes the player a fair chance to try their idea.
+
+Use these principles when writing a room, changing the parser, building a client, or reviewing a pull request. Examples of future features illustrate design choices. [Issue #1](https://github.com/eleanorkonik/voidnodes-mud/issues/1) sets the release scope.
+
+## 1. The game should understand the actions it suggests
+
+**If the game suggests an action in natural language, it should understand that action.**
+
+When the seed says “Open your eyes,” a player who types `OPEN EYES` has understood perfectly. Accept `OPEN MY EYES` and `OPEN YOUR EYES` too. Route all three through `LOOK` so they show the same room and obey the same rules.
+
+- Read new text aloud. Try the verbs and nouns a player would echo back. If a bell draws attention, decide what happens when a player looks at it, listens to it, or tries to ring it.
+- A valid attempt can fail. “The rope ends a foot above your hand” tells the player something useful. “Unknown command” throws away their idea.
+- Keep aliases narrow. `OPEN CHEST` must never turn into `LOOK`. If two things match, ask which one before spending anything.
+- Test the exchange from the line that suggested it. A parser test alone can miss a command blocked by the current room, role, or phase.
+
+## 2. Keep the player in the terminal
+
+Use a scrolling text history and one command line. Keep typed commands, short forms, and command recall useful on a phone and a keyboard. Let players reread a clue. Keep choices, questions, and replies in the same flow.
+
+Avoid pop-ups, action buttons, and suggestions that reveal what can be done here. A phone keyboard should never cover the prompt. Color can help readers scan the text. Every important distinction should also make sense in plain text.
+
+## 3. Make discovery the player's job
+
+A room can tell you what you see, hear, and feel. Let the player decide which detail matters. A wet footprint can point toward a door. Leave the person behind that door a surprise.
+
+- `HELP` explains how to phrase an action. Use generic examples that reveal no hidden target.
+- `HINT` gives one local clue on request. Start with something the player could have noticed.
+- Keep walkthroughs separate. Review automatic text on arrival, on return, and after loading a save. A resume message can spoil a puzzle just as easily as a tutorial can.
+
+Preserve the original opening and its inline `BOND` prompt. Let players leave the first room as soon as they are ready. A player who knows how to walk can learn other skills later.
+
+## 4. Use simple words for hard choices
+
+Aim for US grade 3 in new player text, including errors, help, and dialogue. Use concrete details and short sentences. Teach a new word through its effect. Keep the characters' voices distinct.
+
+Give the player enough information to reason. Explain a known cost, a risk of losing something, or a choice that cannot be undone before commitment. Let the exact reward be a discovery. Afterward, show the result in the world.
+
+## 5. Give failure a way forward
+
+A wrong turn, an empty landing, or a lost talk can change the plan. Each should leave a reasonable next move. Tell the player what stopped them. If a retry costs a point, say so. If they have none, make the way to earn more discoverable.
+
+Test a first trip with poor luck. Can the player get home, recover, and try again? Can they take another approach? Keep the challenge in the decision and its cost.
+
+## 6. Bring the trip home
+
+What the explorer finds should matter to the steward. What the steward builds should change a later trip. A rescue gains meaning when the person takes on work and the player can see what they did.
+
+On the skerry, **recruit** people and **assign** work. Give them reasons to join and skills worth learning about. Tuft, Miria, and Sevarik are defaults. Use roles and stable IDs for game rules so another cast can live through the same story.
+
+## 7. Let old stories leave traces
+
+The void holds scraps of worlds. Group roughly five related places around a shared theme. Give each place its own problem, clues, and consequence. A single odd detail can carry the reference. Leave the title and the explanation out of the room.
+
+Playtest with someone who has never read the source. They should be able to solve the problem and care about the result. A reader who knows the tale gets the extra pleasure of recognition.
+
+## 8. Give different lines different uses
+
+For plants, animals, and crafts, ask what a trait lets the player do. Fine wool might feel good against skin. Strong wool might hold a heavy load. Give players reasons to keep both lines. Let material traits matter in the finished thing.
+
+For future companions, distinguish inheritance, training, and trust. A hound can inherit a keen nose, learn to follow a trail, and grow to trust a call home. Let a rare beast open a new way to play. Keep an ordinary animal worth raising.
+
+Let people name a favorite and tend the rest as a group. A flock of twenty should take no more routine orders than one sheep. Protect favorites and breeding stock from automatic loss.
+
+## 9. Respect the time a player puts in
+
+Keep hard-won progress through a save, an update, and a change of role. Preserve the identity of a seed or animal along with its traits. Let the player put the game down without the world quietly spending their resources.
+
+Test with temporary worlds. Check an older save and a fresh one. Play past the reload and use the thing you saved.
+
+## 10. Learn from what players actually try
+
+A command that seems obvious to a first-time player is evidence about the writing and the parser. Reproduce the exact moment. Try a small fix, then test a nearby command that should behave differently.
+
+Keep playtest logging opt-in. Respect the limits of the record. An unknown action marked `other` cannot tell us what someone typed. A command that ran may still have confused them. Use synthetic examples in public issues and tests. Keep private logs, player details, and real saves out of the repository.

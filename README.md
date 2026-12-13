@@ -1,6 +1,6 @@
 # Voidnodes MUD
 
-Want to help? Start with the [issue queue](https://github.com/eleanorkonik/voidnodes-mud/issues/1) and [contributor guide](AGENTS.md).
+Want to help? Start with the [issue queue](https://github.com/eleanorkonik/voidnodes-mud/issues/1), [contributor guide](AGENTS.md), and [design principles](DESIGN.md).
 
 A text-based adventure game you play by typing commands in your terminal. No graphics, no mouse — just you, a blinking cursor, and a world of floating islands in an endless void.
 

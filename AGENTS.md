@@ -10,6 +10,8 @@ Start with [issue #1](https://github.com/eleanorkonik/voidnodes-mud/issues/1). I
 
 ## Make it playable
 
+Read [DESIGN.md](DESIGN.md) before changing what players see or do. If the game suggests an action in natural language, it should understand that action. Test the words a player would type back, including a nearby case that should behave differently.
+
 - Use Python 3.10+ and the standard library. Run `python3 main.py` in a clean copy. See [PLAY.md](PLAY.md) for a walkthrough unless doing a blind test.
 - Aim for US grade 3 in prompts, errors, help and story. Use short words and vivid details. Keep the puzzle deep. Preserve the original opening, including its voice and BOND prompt. Keep the scrolling terminal and typed commands. Put syntax in HELP and one optional clue in HINT. Avoid pop-ups, suggested moves, puzzle answers and advance notice of routes or rewards.
 - Use roles and stable IDs. Tuft, Miria and Sevarik are defaults. Recruit people on the skerry and assign jobs.
