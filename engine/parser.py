@@ -141,6 +141,10 @@ def parse(raw_input):
     verb = parts[0]
     args = parts[1:]
 
+    # The seed says "Open your eyes." Keep other OPEN targets distinct.
+    if parts in (["open", "eyes"], ["open", "my", "eyes"], ["open", "your", "eyes"]):
+        return "look", []
+
     # Handle multi-word commands: "cross pollinate" / "cross-pollinate" → "cross-pollinate"
     if verb == "cross" and args and args[0] == "pollinate":
         return "cross-pollinate", args[1:]

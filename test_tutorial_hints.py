@@ -42,6 +42,17 @@ class DiscoveryTests(unittest.TestCase):
         self.assertIn("BOND lets the thread take hold.", output)
         self.assertTrue(save.load_game("tuft")["tutorial_complete"])
 
+    def test_open_eyes_after_naming(self):
+        from engine.parser import parse
+
+        for line in ("open eyes", "Open my eyes", "OPEN  YOUR EYES"):
+            self.assertEqual(parse(line), ("look", []))
+        self.assertNotEqual(parse("open chest"), ("look", []))
+        text = self.run_game("bond", "Ash", "open eyes", "quit")
+        response = text.split("Open your eyes.", 1)[1]
+        self.assertIn("The Junkyard", response)
+        self.assertNotIn("Unknown command", response)
+
     def test_old_practice_save(self):
         self.run_game("bond", "Bee", "quit")
         state = save.load_game("bee")
