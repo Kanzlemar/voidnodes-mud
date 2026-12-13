@@ -376,14 +376,14 @@ class CombatMixin:
             effect_parts = []
             for keyword, info in aspects.COMBAT_EFFECTS.items():
                 effect_parts.append(f"{display.BOLD}{keyword}{display.RESET} ({info['desc']})")
-            print(f"  Effects:  {'  \u00b7  '.join(effect_parts)}")
+            print(f"  Effects:  {'  ·  '.join(effect_parts)}")
             print()
             print(f"  {display.DIM}INVOKE <aspect> [ATTACK|DEFEND|SETUP]{display.RESET}")
         elif context == "recruit":
             effect_parts = []
             for keyword, info in aspects.RECRUIT_EFFECTS.items():
                 effect_parts.append(f"{display.BOLD}{keyword}{display.RESET} ({info['desc']})")
-            print(f"  Effects:  {'  \u00b7  '.join(effect_parts)}")
+            print(f"  Effects:  {'  ·  '.join(effect_parts)}")
             print()
             print(f"  {display.DIM}INVOKE <aspect> [PUSH|COUNTER|RESTORE]{display.RESET}")
         else:
