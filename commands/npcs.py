@@ -471,6 +471,8 @@ class NpcsMixin:
         display.info(f"  Conversation variant: {seed_hex}")
         print()
 
+        display.info("Move with W (up), A (left), S (down), or D (right).")
+        display.info("Each step scores a point. Visit each color before it fades. Type HELP for tips.")
         # Show initial board
         recruit.display_board(state, npc["name"])
         flavor = recruit.get_npc_flavor(state, state["score"] / threshold)
@@ -510,9 +512,13 @@ class NpcsMixin:
             recruit.display_help_text()
             return
 
-        # Quit/abandon
-        if cmd in ("quit", "abandon"):
-            self._resolve_recruit(won=False)
+        # Once the goal is met, more moves are optional.
+        if cmd in ("done", "quit", "abandon"):
+            won = state["score"] >= state["threshold"]
+            if cmd == "done" and not won:
+                display.info(f"You need {state['threshold'] - state['score']} more points. Try HELP.")
+                return
+            self._resolve_recruit(won=won)
             return
 
         # Invoke aspect
@@ -552,7 +558,7 @@ class NpcsMixin:
         if state["score"] >= state["threshold"] and not state.get("threshold_reached"):
             state["threshold_reached"] = True
             print()
-            display.success(f"  {npc_name} is convinced! But the conversation is flowing — keep going for bonuses.")
+            display.success(f"  {npc_name} will join you! Type DONE to stop or play on for a bonus.")
 
         # Check game over (no valid moves)
         if not recruit.has_valid_moves(state):
@@ -655,7 +661,7 @@ class NpcsMixin:
         if state["score"] >= state["threshold"] and not state.get("threshold_reached"):
             state["threshold_reached"] = True
             print()
-            display.success(f"  {npc_name} is convinced! But the conversation is flowing — keep going for bonuses.")
+            display.success(f"  {npc_name} will join you! Type DONE to stop or play on for a bonus.")
 
         recruit.display_board(state, npc_name)
 
@@ -761,7 +767,8 @@ class NpcsMixin:
             npc["recruit_attempts"] = npc.get("recruit_attempts", 0) + 1
             display.narrate(self._sub_dialogue(npc["dialogue"].get("recruit_fail", f"{npc_name} isn't convinced yet.")))
             display.info(f"  Score: {state['score']}/{state['threshold']} (variant: {seed_hex})")
-            display.info(f"  You can try again (costs 1 fate point).")
+            display.info(f"  Try RECRUIT {npc_name.upper()} again for one fate point.")
+            display.info("  Watch the low numbers. Step on a color before it hits zero.")
             self._log_event("recruit_failed", comic_weight=3,
                             npc_name=npc_name, npc_id=npc_id,
                             score=state["score"], threshold=state["threshold"],

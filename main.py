@@ -500,6 +500,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
 
     def game_context(self):
         return {
+            "pack": self.current_character().inventory,
             "items_db": self.items_db,
             "artifacts_db": self.artifacts_db,
             "npcs_db": self.npcs_db,

@@ -1,4 +1,33 @@
 {
+    "wax_feather": {
+        "id": "wax_feather",
+        "name": "White Feather",
+        "description": "A thin wire curls round the stem. A drop of wax runs down your thumb. It smells like honey.",
+        "type": "artifact",
+        "size": "small",
+        "aspects": [
+            {
+                "text": "Too Close to the Sun",
+                "affinity": [
+                    "Crafts"
+                ]
+            }
+        ],
+        "mote_value": 6,
+        "stat_bonuses": {},
+        "stackable": false,
+        "special": null,
+        "location": {
+            "type": "room",
+            "id": "ws_loft"
+        },
+        "discovery_text": "A white feather lies on the hot stone. The wax on its tip starts to drip. You smell honey. Try TAKE FEATHER.",
+        "hint_sensory": "a white feather on a hot stone",
+        "notice_dc": -10,
+        "keep_effect": "You hang the feather by the fire. When the wax drips, the fire is hot. Your first craft roll at home each day gets +1.",
+        "feed_effect": "The roots curl round the feather. Six sparks rise. Tiny white blooms open by the landing pad. +6 motes.",
+        "originZone": "white_steps"
+    },
     "stabilization_engine": {
         "id": "stabilization_engine",
         "name": "Stabilization Engine",

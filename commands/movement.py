@@ -31,15 +31,15 @@ class MovementMixin:
             print()
             display.success("  FWOOM.")
             print()
-            display.narrate("Void-dark. Rushing emptiness. Your stomach drops.")
-            display.narrate("Then ground under your feet, and the tendril loosens.")
+            display.narrate("All goes dark. Your feet kick at thin air.")
+            display.narrate("Your feet hit the ground. The green thread lets go.")
         else:
             # Returning to the skerry → homebound
             display.narrate(f"{seed}'s tendril tugs — homeward. You let go.")
             print()
             display.success("  FWOOM.")
             print()
-            display.narrate("The skerry rises under your feet. The tendril loosens, satisfied.")
+            display.narrate("The thread lets go. You are home.")
         print()
 
     def _get_zone_artifact(self, zone_id):
@@ -117,7 +117,11 @@ class MovementMixin:
             else:
                 print(f"    {display.aspect_text(aspect)}")
         print()
-        display.seed_speak("SEEK an aspect to follow it.")
+        example = next((aspect for _, aspect, spent in destinations if not spent), None)
+        if example:
+            display.seed_speak(f"Pick words from a light above. Try SEEK {_aspect_hint_words(example)}.")
+        else:
+            display.seed_speak("Bring a beacon to visit a place you cleared.")
         mote_cost = 1
         print(f"  {display.DIM}(Travel costs {mote_cost} mote. {self.seed_name} has {self.seed.motes}.){display.RESET}")
 
@@ -168,7 +172,25 @@ class MovementMixin:
 
         return None, None
 
+    def _pay_for_launch(self):
+        # A steward out on a beacon trip still needs a mote to get back.
+        steward = self.rooms.get(self.state.get("steward_location"))
+        away = steward and steward.zone != "skerry"
+        if self.seed.motes < (3 if away else 2):
+            if away:
+                display.seed_speak(f"Save a mote for {self.steward_name} to get home.")
+            display.seed_speak("I need one mote to live. FEED me a spare item first.")
+            return False
+        self.seed.spend_motes(1)
+        if not self.state.get("_seek_cost_explained"):
+            self.state["_seek_cost_explained"] = True
+            display.seed_speak(f"That trip cost one mote. I have {self.seed.motes} left.")
+        return True
+
     def cmd_seek(self, args):
+        if self.state["current_phase"] == "prologue":
+            display.seed_speak("Meet the scout in the shelter first.")
+            return
         """Handle SEEK <aspect keywords> [IN VOID] — cross to a void node by its aspect."""
         if self.state["current_phase"] == "steward":
             self._steward_seek(args)
@@ -179,7 +201,7 @@ class MovementMixin:
             if room and self._get_void_crossings(room):
                 self._show_landing_pad_destinations(room)
             else:
-                display.error("Seek what? SEEK <aspect> to follow a node's resonance.")
+                display.error("Go to the landing pad. Type SEEK to see the lights.")
             return
 
         if self.in_combat:
@@ -198,7 +220,7 @@ class MovementMixin:
         direction, target_room = self._match_zone_by_aspect(args, room)
         if not direction:
             # No match found
-            display.error("No node resonates with that.")
+            display.error("I can't find that spot. Try words from the list.")
             self._show_landing_pad_destinations(room)
             return
 
@@ -210,16 +232,8 @@ class MovementMixin:
 
         # Travel costs 1 mote (returning home is free)
         if target_room.zone != "skerry":
-            mote_cost = 1
-            if self.seed.motes < mote_cost:
-                display.seed_speak(f"I don't have the strength. I need at least {mote_cost} mote to launch you.")
+            if not self._pay_for_launch():
                 return
-            self.seed.spend_motes(mote_cost)
-            # Explain cost on first crossing
-            if not self.state.get("_seek_cost_explained"):
-                self.state["_seek_cost_explained"] = True
-                display.seed_speak(f"Crossing costs me a mote each time. I have {self.seed.motes} left.")
-
         # Move and FWOOM
         target_id = room.exits[direction]
         phase = self.state["current_phase"]
@@ -242,8 +256,7 @@ class MovementMixin:
             self.state["day"] += 1
             self._narrate_void_crossing(room, target_room)
             print()
-            display.narrate(f"The void crossing takes its toll. By the time you reach")
-            display.narrate(f"the skerry, it is morning. Day {self.state['day']}.")
+            display.narrate(f"You reach home at dawn. It is day {self.state['day']}.")
             self._day_transition()
         else:
             self._narrate_void_crossing(room, target_room)
@@ -306,8 +319,8 @@ class MovementMixin:
                 return
 
             mote_cost = 1
-            if self.seed.motes < mote_cost:
-                display.seed_speak("Not enough motes to cross the void.")
+            if self.seed.motes <= mote_cost:
+                display.seed_speak("I need one mote to live. FEED me a spare item first.")
                 return
             self.seed.spend_motes(mote_cost)
 
@@ -316,8 +329,7 @@ class MovementMixin:
             self.state["day"] += 1
             self._narrate_void_crossing(from_room, skerry_room)
             print()
-            display.narrate(f"The void crossing takes its toll. By the time you reach")
-            display.narrate(f"the skerry, it is morning. Day {self.state['day']}.")
+            display.narrate(f"You reach home at dawn. It is day {self.state['day']}.")
             display.display_room(skerry_room, self.game_context())
             self._day_transition()
             return
@@ -373,6 +385,9 @@ class MovementMixin:
 
     def cmd_enter(self, args):
         """Handle ENTER VOID — legacy command, redirects to SEEK."""
+        if self.state["current_phase"] == "prologue":
+            display.seed_speak("Meet the scout in the shelter first.")
+            return
         if self.state["current_phase"] == "steward":
             self._wrong_phase_narrate("explorer", "void")
             return
@@ -403,13 +418,8 @@ class MovementMixin:
                 return
             # Mote cost (returning home is free)
             if target_room.zone != "skerry":
-                if self.seed.motes < 1:
-                    display.seed_speak("I don't have the strength. I need at least 1 mote to launch you.")
+                if not self._pay_for_launch():
                     return
-                self.seed.spend_motes(1)
-                if not self.state.get("_seek_cost_explained"):
-                    self.state["_seek_cost_explained"] = True
-                    display.seed_speak(f"Crossing costs me a mote each time. I have {self.seed.motes} left.")
             target_id = room.exits[direction]
             phase = self.state["current_phase"]
             self.state[f"{phase}_location"] = target_id

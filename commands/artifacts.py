@@ -66,6 +66,10 @@ class ArtifactsMixin:
                 self.state.setdefault("artifacts_status", {})[art_id] = "kept"
                 self._on_artifact_resolved(art_id)
 
+                if art_id == "wax_feather":
+                    # Hang it at home. Both roles can now use the same heat gauge.
+                    char.remove_from_inventory(art_id)
+                    self._move_artifact(art_id, None, None)
                 display.success(f"You keep the {art['name']}.")
                 self._log_event("artifact_kept", comic_weight=5,
                                 artifact_id=art_id, artifact_name=art["name"],

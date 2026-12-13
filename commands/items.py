@@ -132,7 +132,12 @@ class ItemsMixin:
                 display.success(f"You pick up the {art.get('name', art_id)}.")
                 self._log_event("artifact_found", comic_weight=5,
                                 artifact_id=art_id, artifact_name=art.get("name", art_id))
-                if not self.state.get("_artifact_found_hint"):
+                if art_id == "wax_feather":
+                    display.seed_speak("At home, KEEP FEATHER to help you make things.")
+                    display.seed_speak("Or FEED FEATHER to give me six motes.")
+                    if room.id == "ws_loft":
+                        display.info("Go SOUTH. Then type SEEK HOME.")
+                elif not self.state.get("_artifact_found_hint"):
                     self.state["_artifact_found_hint"] = True
                     print()
                     display.seed_speak("You found a rare item! Take it home.")

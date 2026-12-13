@@ -810,7 +810,7 @@ class ExamineMixin:
         if args:
             zone_id = map_renderer.resolve_zone_name(args[0])
             if not zone_id:
-                display.error(f"Unknown zone: '{args[0]}'. Try: skerry, debris, coral, wreck, verdant")
+                display.error(f"Unknown zone: '{args[0]}'. Try: skerry, debris, coral, wreck, verdant, steps")
                 return
             # Check if at least one room discovered there
             if zone_id == "skerry":

@@ -243,3 +243,127 @@ class AlphaTests(unittest.TestCase):
             self.play("craft basic tools")
         self.assertEqual(room.items.count("metal_scraps"), 1)
         self.assertIn("wire", room.items)
+
+    def test_launch_preserves_seed_and_return_fare(self):
+        g = self.g
+        g.seed.motes = 1
+        self.play("seek cold")
+        self.assertEqual(g.current_room().id, "skerry_landing")
+        self.assertTrue(g.seed.alive)
+        g.seed.motes = 3
+        g.state["beacons"] = {"debris_field": "df_entrance"}
+        self.play("switch miria", "seek debris", "switch sevarik", "seek cold")
+        self.assertEqual(g.current_room().id, "skerry_landing")
+        self.play("switch miria", "seek home")
+        self.assertEqual(g.seed.motes, 1)
+        self.assertTrue(g.seed.alive)
+
+    def test_old_world_gets_steps_once(self):
+        self.g.state["zones"].pop("white_steps")
+        self.g.state["zone_artifacts"].pop("white_steps")
+        self.g.artifacts_db.pop("wax_feather")
+        del self.g.current_room().exits["down"]
+        self.play("save")
+        self.g = Game()
+        self.g.load("tuft")
+        self.play("seek white", "north", "take feather", "south", "seek home",
+                  "feed feather", "save")
+        self.g = Game()
+        self.g.load("tuft")
+        self.assertIsNone(self.g.artifacts_db["wax_feather"]["location"])
+        self.assertEqual(self.g.state["artifacts_status"]["wax_feather"], "fed")
+        self.assertEqual(self.g.state["zones_cleared"], 1)
+
+    def test_heat_hint_applies_once_and_only_on_roll(self):
+        self.play("seek steps", "north", "take feather", "south", "seek home",
+                  "keep feather", "feed feather", "switch miria", "craft basic tools")
+        self.assertNotIn("feather_used_day", self.g.state)
+        self.assertEqual(self.g.state["artifacts_status"]["wax_feather"], "kept")
+        self.g.current_room().items.extend(["metal_scraps"] * 5 + ["wire"] * 3)
+        base = self.g.steward.get_skill("Crafts")
+        with patch("commands.building.dice.skill_check", return_value=(2, 0, [0]*4)) as roll:
+            self.play("craft basic tools", "save")
+            self.g = Game()
+            self.g.load("tuft")
+            self.play("craft basic tools")
+            self.assertEqual([x.args[0] for x in roll.call_args_list], [base + 1, base])
+
+    def test_first_story_from_tutorial(self):
+        for seed in range(12):
+            with self.subTest(seed=seed), tempfile.TemporaryDirectory() as tmp, patch.object(
+                save, "SAVE_DIR", Path(tmp)
+            ), redirect_stdout(io.StringIO()) as out:
+                random.seed(seed)
+                game = Game()
+                choice = "feed" if seed % 2 else "keep"
+                steps = ["bond", "Fern", "look", "invoke trash", "scavenge", "scavenge",
+                         "east", "north", "check seed", "check skerry", "switch explorer",
+                         "south", "south", "seek white steps", "north", "map", "look feather",
+                         "take feather", "south", "seek home", choice + " feather", "quit"]
+                with patch("builtins.input", side_effect=steps):
+                    game.start()
+                self.g = Game()
+                self.g.load("fern")
+                self.assertEqual(self.g.state["zones_cleared"], 1)
+                self.assertNotIn("wax_feather", self.g.explorer.inventory)
+                self.assertIn("TAKE FEATHER", out.getvalue())
+                self.assertIn("The White Steps", out.getvalue())
+                self.play("look")
+                self.assertIn("white blooms" if seed % 2 else "feather hangs", out.getvalue())
+                self.play("seek cold", "seek home")
+                self.assertEqual(self.g.state["day"], 3)
+                self.assertTrue(self.g.seed.alive)
+
+    def test_rescue_job_and_second_trip_after_tutorial(self):
+        from engine import recruit
+
+        for seed in (5, 11, 16, 20):
+            with self.subTest(seed=seed), tempfile.TemporaryDirectory() as tmp, patch.object(
+                save, "SAVE_DIR", Path(tmp)
+            ):
+                random.seed(seed)
+                game = Game()
+
+                def commands():
+                    yield from ["bond", "Fern", "look", "invoke trash", "scavenge",
+                                "scavenge", "east", "north", "check skerry",
+                                "switch explorer", "south", "south", "seek dead ship"]
+                    npc = game.current_room().npcs[0]
+                    yield "recruit " + npc
+                    while game.in_recruit:
+                        yield recruit.get_available_directions(game.recruit_state)[0]
+                    yield from ["take all", "seek home", "switch steward",
+                                "assign " + npc + " salvage", "rest", "save",
+                                "switch explorer", "seek white steps", "north",
+                                "take feather", "south", "seek home", "keep feather", "quit"]
+
+                with patch("builtins.input", side_effect=commands()):
+                    game.start()
+                state = save.load_game("fern")
+                self.assertEqual(state["day"], 4)
+                self.assertEqual(len(state["recruited_npcs"]), 1)
+                npc = state["recruited_npcs"][0]
+                self.assertEqual(state["npcs"][npc]["assignment"], "salvage")
+                self.assertEqual(state["artifacts_status"]["wax_feather"], "kept")
+                self.assertEqual(state["explorer_location"], "skerry_landing")
+
+    def test_end_talk_keeps_earned_win(self):
+        from engine import recruit
+
+        for finish in ("done", "quit"):
+            with self.subTest(finish=finish):
+                random.seed(0)
+                self.g = Game()
+                self.g.new_game()
+                self.play("skip", "east", "south", "seek dead ship", "recruit varis")
+                self.assertTrue(self.g.in_recruit)
+                self.g._handle_recruit_input("done")
+                self.assertTrue(self.g.in_recruit)
+                self.g._handle_recruit_input("help")
+                state = self.g.recruit_state
+                while self.g.in_recruit and state["score"] < state["threshold"]:
+                    self.g._handle_recruit_input(recruit.get_available_directions(state)[0])
+                self.assertTrue(self.g.in_recruit)
+                self.g._handle_recruit_input(finish)
+                self.assertFalse(self.g.in_recruit)
+                self.assertIn("varis", self.g.state["recruited_npcs"])

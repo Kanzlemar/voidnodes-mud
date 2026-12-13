@@ -179,6 +179,12 @@ class BuildingMixin:
         dc = recipe["difficulty"]
         invoke_bonus = self._consume_invoke_bonus(skill=skill_name)
         skill_val = char.get_skill(skill_name) + invoke_bonus
+        if (room and room.zone == "skerry"
+                and self.state["artifacts_status"].get("wax_feather") == "kept"
+                and self.state.get("feather_used_day") != self.state["day"]):
+            self.state["feather_used_day"] = self.state["day"]
+            skill_val += 1
+            display.success("A drop of wax falls. The heat is just right! +1 to your roll.")
         # Workshop bonus when crafting in the workshop
         workshop_bonus = 0
         craft_room = self.current_room()

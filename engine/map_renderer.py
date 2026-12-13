@@ -29,6 +29,10 @@ DIR_OFFSETS = {
 
 # Zone grid layouts: list of (row, col, room_id) — for non-skerry zones
 ZONE_LAYOUTS = {
+    "white_steps": {
+        "name": "The White Steps",
+        "grid": [(0, 0, "ws_loft"), (1, 0, "ws_shore")],
+    },
     "debris_field": {
         "name": "The Debris Field",
         "grid": [
@@ -327,7 +331,7 @@ def render_all_zones_overview(zones_data, rooms, current_room_id):
 
     lines.append("")
     lines.append(f"  Type {display.BOLD}MAP <zone>{display.RESET} for a detailed view.")
-    lines.append(f"  Zones: skerry, debris, coral, wreck, verdant")
+    lines.append(f"  Zones: skerry, debris, coral, wreck, verdant, steps")
 
     return lines
 
@@ -338,6 +342,9 @@ def resolve_zone_name(name):
     aliases = {
         "skerry": "skerry",
         "home": "skerry",
+        "steps": "white_steps",
+        "white": "white_steps",
+        "white_steps": "white_steps",
         "debris": "debris_field",
         "debris_field": "debris_field",
         "coral": "coral_thicket",

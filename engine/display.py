@@ -104,6 +104,14 @@ def display_room(room, game_state):
     """Display a full room description with contents."""
     room_name(room.name)
     room_desc(room.description)
+    if room.id == "skerry_landing":
+        feather = game_state.get("artifacts_status", {}).get("wax_feather")
+        if feather == "kept":
+            narrate("A white feather hangs by the fire. A bead of wax shines on its tip.")
+        elif feather == "fed":
+            narrate("Tiny white blooms ring the pad. The air smells like honey.")
+        elif "wax_feather" in game_state.get("pack", []):
+            info("KEEP FEATHER to help you craft each day. Or FEED FEATHER for six motes.")
 
     if game_state.get("bonded_with_seed", True):
         all_aspects = []

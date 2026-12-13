@@ -73,9 +73,9 @@
         {
             "id": "skerry_landing",
             "name": "Landing Pad",
-            "description": "Four lights shine past the edge of the rock. To the south, bits of a ship flash in the dark. Blue light glows in the east. Ice gleams in the west. A green light hangs above you.",
+            "description": "Five lights shine past the edge of the rock. One glows like the sun far below. To the south, bits of a ship flash in the dark. Blue light glows in the east. Ice gleams in the west. A green light hangs above you.",
             "zone": "skerry",
-            "exits": {"north": "skerry_central", "east": "ct_entrance", "west": "fw_entrance", "south": "df_entrance", "up": "vw_airlock"},
+            "exits": {"north": "skerry_central", "east": "ct_entrance", "west": "fw_entrance", "south": "df_entrance", "up": "vw_airlock", "down": "ws_shore"},
             "aspects": ["One Step Further and You're in the Nothing"],
             "items": [],
             "npcs": [],

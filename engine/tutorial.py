@@ -172,7 +172,7 @@ def after_command(cmd, args, game):
             display.seed_speak("That's it. One step, then another. The skerry isn't")
             display.seed_speak("big, but it's yours.")
             print()
-            display.seed_speak("There's someone here you should find.")
+            display.seed_speak("A cough! It came from the shelter north of the clearing.")
             game.state["tutorial_step"] = "exploring"
         return False
 
@@ -183,6 +183,9 @@ def after_command(cmd, args, game):
         return False
 
     if step == "check_seed" and cmd == "check":
+        if args != ["skerry"]:
+            _tutorial_prompt("Type CHECK SKERRY to see how our home is doing.")
+            return False
         seed_name = game.state.get("world_seed_name", "Tuft")
         explorer_name = game.state.get("explorer_name", "Sevarik")
         print()
@@ -205,7 +208,7 @@ def after_command(cmd, args, game):
             game.state["tutorial_complete"] = True
             game._transition_to_day1()
             print()
-            display.seed_speak("Go south twice to reach the landing pad.")
+            display.seed_speak("From the shelter, go south twice to reach the landing pad.")
             display.seed_speak("Type SEEK to see where you can go.")
         return False
 
@@ -261,7 +264,7 @@ def get_current_hint(step, game_state=None, game=None):
         if game_state:
             game_state["awaiting_world_seed_name"] = True
     elif step == "first_look":
-        display.seed_speak("Now, let me help you perceive.")
+        display.seed_speak("Open your eyes.")
         _tutorial_prompt("Type LOOK to see what is here.")
     elif step == "invoke_practice":
         display.seed_speak("Try calling on one of those aspects.")
@@ -277,7 +280,7 @@ def get_current_hint(step, game_state=None, game=None):
         exits = _exit_hint(game)
         _tutorial_prompt(f"Pick a direction — {exits}.")
     elif step == "exploring":
-        display.seed_speak("Keep looking around. There's someone here you need to meet.")
+        display.seed_speak("Find the shelter north of the clearing.")
     elif step == "check_seed":
         display.seed_speak("CHECK the skerry — you can see our whole domain through our bond.")
         _tutorial_prompt("CHECK SKERRY.")

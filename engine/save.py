@@ -181,6 +181,15 @@ def _migrate_state(state):
                     break
             zone_artifacts[zone_id] = chosen or pool[0]
         state["zone_artifacts"] = zone_artifacts
+    # Extend old worlds once. Never replace a visited room or a spent item.
+    if "white_steps" not in state["zones"]:
+        state["zones"]["white_steps"] = load_data_file("zones/white_steps.json")
+        state["artifacts"].setdefault("wax_feather", load_data_file("artifacts.json")["wax_feather"])
+        state["zone_artifacts"]["white_steps"] = "wax_feather"
+        for room in state["skerry"]["rooms"]:
+            if room["id"] == "skerry_landing":
+                room["exits"].setdefault("down", "ws_shore")
+                room["description"] = room["description"].replace("Four lights", "Five lights")
     # Zone unloading
     state.setdefault("unloaded_zones", [])
     # Ensure basic_tools and bandages recipes are known
@@ -367,7 +376,7 @@ def _spawn_zone_artifacts(zones, artifacts):
         pool = zone.get("artifact_pool")
         if not pool:
             continue
-        chosen = random.choice(pool)
+        chosen = pool[0] if len(pool) == 1 else random.choice(pool)
         zone_artifacts[zone_id] = chosen
         for art_id in pool:
             if art_id != chosen:

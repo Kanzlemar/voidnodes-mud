@@ -472,7 +472,7 @@ class StoryMixin:
         # World seed gives Sevarik direction
         print()
         display.seed_speak("Good. We have a steward. I'm stronger now.")
-        display.seed_speak("I can send you beyond the skerry — my tendril will carry you.")
+        display.seed_speak("My green thread can take you to other worlds.")
         print()
 
         self.save_game(silent=True)

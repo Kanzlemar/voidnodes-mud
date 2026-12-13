@@ -1,0 +1,57 @@
+{
+    "id": "white_steps",
+    "name": "The White Steps",
+    "description": "A bit of blue sea hangs in the dark. A bell rings high on a hill.",
+    "aspect": {
+        "text": "White Steps in the Sun",
+        "affinity": [
+            "Notice",
+            "Crafts"
+        ]
+    },
+    "difficulty": "easy",
+    "scavenge_pool": [
+        "wire",
+        "torn_fabric",
+        "resin"
+    ],
+    "entry_room": "ws_shore",
+    "artifact_pool": [
+        "wax_feather"
+    ],
+    "rooms": [
+        {
+            "id": "ws_shore",
+            "name": "The Salt Pool",
+            "description": "A wave runs up the sand. At the edge of the world, it stops. A goat bell rings high on the hill. White steps lead north. From here, SEEK HOME will take you back.",
+            "zone": "white_steps",
+            "exits": {
+                "up": "skerry_landing",
+                "north": "ws_loft"
+            },
+            "aspects": [
+                "The Sea Ends Here"
+            ],
+            "items": [],
+            "npcs": [],
+            "enemies": [],
+            "discovered": false
+        },
+        {
+            "id": "ws_loft",
+            "name": "The Open Roof",
+            "description": "Two sets of straps hang on the wall. One set is small. Above the bench, the roof is open to the sky. A trail of wax leads to a sunlit stone. The steps go south.",
+            "zone": "white_steps",
+            "exits": {
+                "south": "ws_shore"
+            },
+            "aspects": [
+                "Heat Makes the Wax Run"
+            ],
+            "items": [],
+            "npcs": [],
+            "enemies": [],
+            "discovered": false
+        }
+    ]
+}

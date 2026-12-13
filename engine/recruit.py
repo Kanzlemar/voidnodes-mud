@@ -434,37 +434,28 @@ def display_help_text():
     print(f"""
 {display.BOLD}═══ Recruit Minigame — How It Works ═══{display.RESET}
 
-  You're trying to persuade an NPC to join your skerry by navigating a
-  grid of colored tiles. Each color represents a line of argument.
+  Ask a new friend to join you. Each move scores one point.
+  Reach the goal before you run out of moves.
 
-  {display.BOLD}Tactics:{display.RESET} Choose how to steer the conversation:
-    {display.BOLD}W{display.RESET} / WHEEDLE     Coax them — nudge upward
-    {display.BOLD}A{display.RESET} / APPEAL       Appeal to emotion — press left
-    {display.BOLD}S{display.RESET} / SUGGEST      Plant an idea — push downward
-    {display.BOLD}D{display.RESET} / DESCRIBE     Paint a picture — reach right
+    W  Up       Ask for a favor.
+    A  Left     Say how you feel.
+    S  Down     Share an idea.
+    D  Right    Tell a story.
 
-  You can't revisit a point you've already made.
+  Each color is a topic. Step on a color to set its count to {MAX_COUNTER}.
+  All other counts drop by one. At zero, that color fades away.
+  You cannot use the same tile twice. Plan a path back to low counts.
 
-  {display.BOLD}Counters:{display.RESET} Each color has a counter (starts at {MAX_COUNTER}). When you step
-  on a color, its counter resets to {MAX_COUNTER}. All OTHER colors lose 1.
+  Type INVOKE to see your clues. Spend one fate point to use one.
+  Type INVOKE, a clue, then one of these words.
+    PUSH      Lower the goal by up to four points.
+    COUNTER   Fill the lowest count.
+    RESTORE   Bring back up to three tiles.
 
-  {display.BOLD}Elimination:{display.RESET} When a counter hits 0, all unvisited tiles of that
-  color are removed from the board. Balance your approach carefully!
-
-  {display.BOLD}Scoring:{display.RESET} Each move = 1 point. Reach the threshold to succeed.
-
-  {display.BOLD}Game Over:{display.RESET} When you have no valid moves remaining.
-
-  {display.BOLD}Invoke:{display.RESET} INVOKE <aspect> [PUSH|COUNTER|RESTORE] — spend 1 FP.
-    PUSH      Threshold -4 (default)
-    COUNTER   Reset lowest counter to max
-    RESTORE   Un-eliminate 3 tiles
-  Each aspect can only be invoked once per conversation.
-
-  {display.BOLD}Other:{display.RESET}
-    QUIT / ABANDON   Give up this attempt
-    HELP / ?         Show this help
-    (empty)          Redisplay the board
+  DONE       Take the win once you reach the goal.
+  QUIT       End the talk. You win if you met the goal.
+  HELP       Read these rules again.
+  Enter      See the board again.
 """)
 
 
