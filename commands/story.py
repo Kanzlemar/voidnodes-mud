@@ -390,12 +390,19 @@ class StoryMixin:
                 self.explorer.apply_damage(1)
 
         # ── Reposition everyone for the new day ──
-        # Steward wakes up in the barracks
-        self.state["steward_location"] = "skerry_shelter"
+        # Only sleepers at home wake up in the shelter. A beacon trip
+        # has its own return command, and arrivals stay at the landing pad.
+        loc = self.rooms.get(self.state.get("steward_location"))
+        if loc and loc.zone == "skerry" and self.state["current_phase"] != "steward":
+            self.state["steward_location"] = "skerry_shelter"
+            if self.steward_name.lower() in self.agents_db:
+                self.agents_db[self.steward_name.lower()]["location"] = "skerry_shelter"
 
         # NPCs go to their task rooms (or settled rooms, or central clearing)
         for npc_id in self.state.get("recruited_npcs", []):
             npc = self.npcs_db.get(npc_id, {})
+            if npc.get("following") and self.rooms[self.state["explorer_location"]].zone != "skerry":
+                continue
             task = npc.get("assignment", "idle")
             if task and task != "idle":
                 required_structure = self._TASK_REQUIRES_ROOM.get(task)

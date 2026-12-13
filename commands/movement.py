@@ -280,7 +280,7 @@ class MovementMixin:
                     aspect_hint = f" — {display.aspect_text(zone_aspect)}" if zone_aspect else ""
                     print(f"  {display.BRIGHT_CYAN}{zone_name}{display.RESET}{aspect_hint}")
                 print()
-                display.info("  SEEK <zone aspect> to travel to a beaconed zone. (Costs 1 mote)")
+                display.info("  Type SEEK and a name. You need 1 mote each way. Keep 1 for the seed.")
                 return
             elif room and room.zone != "skerry":
                 # In a beaconed zone — hint about going home
@@ -359,15 +359,15 @@ class MovementMixin:
             display.error("That beacon seems to have gone dark.")
             return
 
-        # Mote cost
-        mote_cost = 1
-        if self.seed.motes < mote_cost:
-            display.seed_speak("Not enough motes to cross the void.")
+        # One mote each way, and the seed dies at zero.
+        if self.seed.motes < 3:
+            display.seed_speak("I need 3 motes. One to go, one to come back, and one to stay alive.")
             return
-        self.seed.spend_motes(mote_cost)
+        self.seed.spend_motes(1)
 
         from_room = room
         self.state["steward_location"] = entry_room_id
+        target_room.discover()
         self._narrate_void_crossing(from_room, target_room)
         display.display_room(target_room, self.game_context())
 

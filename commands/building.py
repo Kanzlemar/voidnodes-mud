@@ -192,24 +192,24 @@ class BuildingMixin:
             print(f"  Workshop bonus: +{workshop_bonus}")
         print(f"  DC: {dc:+d}")
 
+        def spend_one(mat):
+            """Use the same source order on a good roll and a bad one."""
+            if is_food_recipe:
+                for entry in self.skerry.food_stores:
+                    if entry["item_id"] == mat and entry["quantity"] > 0:
+                        entry["quantity"] -= 1
+                        if not entry["quantity"]:
+                            self.skerry.food_stores.remove(entry)
+                        return
+            if room and mat in room.items:
+                room.remove_item(mat)
+            else:
+                char.remove_from_inventory(mat)
+
         if shifts >= 0:
-            # Consume materials — take from food stores first (food recipes), then room, then inventory
             for mat, needed in recipe["materials"].items():
                 for _ in range(needed):
-                    consumed_from_stores = False
-                    if is_food_recipe:
-                        for entry in self.skerry.food_stores:
-                            if entry["item_id"] == mat and entry["quantity"] > 0:
-                                entry["quantity"] -= 1
-                                consumed_from_stores = True
-                                break
-                        # Clean up empty store entries
-                        self.skerry.food_stores[:] = [e for e in self.skerry.food_stores if e["quantity"] > 0]
-                    if not consumed_from_stores:
-                        if room and mat in room.items:
-                            room.remove_item(mat)
-                        else:
-                            char.remove_from_inventory(mat)
+                    spend_one(mat)
 
             # Create result
             result_id = recipe["result"]
@@ -239,7 +239,7 @@ class BuildingMixin:
         else:
             # Fail — lose some materials
             lost_mat = list(recipe["materials"].keys())[0]
-            char.remove_from_inventory(lost_mat)
+            spend_one(lost_mat)
             lost_name = self.items_db.get(lost_mat, {}).get("name", lost_mat)
             display.warning(f"Crafting failed! Lost 1x {lost_name} in the attempt.")
             self._log_event("item_crafted", comic_weight=2,

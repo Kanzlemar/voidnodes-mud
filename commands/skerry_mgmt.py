@@ -383,6 +383,10 @@ class SkerryMgmtMixin:
         if self.state["current_phase"] == "explorer":
             display.seed_speak(f"Rest? Out here, rest means death. Switch to {self.steward_name} if you want to advance the day.")
             return
+        if self.state["current_phase"] != "steward" or self.current_room().zone != "skerry":
+            display.info("You can rest at home. Use SEEK HOME to go back.")
+            return
+        self.state["steward_location"] = "skerry_shelter"
         self._log_event("rest", comic_weight=1, day=self.state["day"])
         self.state["day"] += 1
         day = self.state["day"]
@@ -392,7 +396,7 @@ class SkerryMgmtMixin:
         print()
         self._day_transition()
         print()
-        display.narrate(f"Morning. Day {day}.")
+        display.narrate(f"Day {day}. You wake up in the shelter.")
         display.display_status(self.current_character(), "steward", char_key="steward",
                                consequence_meta=self.state.get("consequence_meta", {}))
 

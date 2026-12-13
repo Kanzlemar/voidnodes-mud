@@ -183,3 +183,63 @@ class AlphaTests(unittest.TestCase):
         self.g = Game()
         self.g.load("tuft")
         self.assertEqual(self.g.enemies_db[self.g.combat_target]["name"], "Lira")
+
+    def test_earned_beacon_trip(self):
+        # Replay player input from a fresh start. No inventory or skill edits.
+        random.seed(0)
+        self.g = Game()
+        # Choose New Game after the fixture's initial save.
+        steps = [
+            "2", "skip", "east", "south", "seek dead ship", "recruit varis", "WHEEDLE",
+            "WHEEDLE", "WHEEDLE", "APPEAL", "APPEAL", "APPEAL", "SUGGEST", "SUGGEST",
+            "SUGGEST", "SUGGEST", "SUGGEST", "DESCRIBE", "WHEEDLE", "WHEEDLE", "WHEEDLE",
+            "WHEEDLE", "DESCRIBE", "SUGGEST", "SUGGEST", "SUGGEST", "SUGGEST", "DESCRIBE",
+            "WHEEDLE", "DESCRIBE", "WHEEDLE", "WHEEDLE", "WHEEDLE", "WHEEDLE", "DESCRIBE",
+            "SUGGEST", "SUGGEST", "SUGGEST", "SUGGEST", "SUGGEST", "APPEAL", "take all",
+            "scavenge", "scavenge", "seek home", "seek cold", "take all", "seek home",
+            "seek hungry", "take all", "seek home", "drop materials", "switch miria", "south",
+            "south", "take all", "north", "west", "invoke trash", "scavenge", "scavenge",
+            "scavenge", "rest", "south", "west", "invoke trash", "scavenge", "scavenge",
+            "scavenge", "rest", "south", "west", "invoke trash", "scavenge", "scavenge",
+            "scavenge", "craft basic tools", "build workshop north of junkyard", "north",
+            "invoke right tool", "craft signal beacon", "south", "east", "south",
+            "drop signal beacon", "assign varis salvage", "switch sevarik",
+            "take signal beacon", "save", "seek dead ship", "north", "attack rat_swarm",
+            "north", "attack hound_of_annwn", "attack hound_of_annwn", "accept",
+            "attack hound_of_annwn", "take Stabilization Engine", "south", "south",
+            "seek home", "keep Stabilization Engine", "seek dead ship", "place beacon",
+            "seek home", "switch miria", "seek debris", "north", "take wire", "seek home",
+            "save", "quit",
+        ]
+        with patch("builtins.input", side_effect=steps):
+            self.g.start()
+        self.g = Game()
+        self.g.load("tuft-2")
+        self.assertEqual(self.g.state["day"], 9)
+        self.assertEqual(self.g.npcs_db["varis"]["assignment"], "salvage")
+        self.assertIn("skerry_workshop", self.g.rooms)
+        self.assertEqual(self.g.state["beacons"], {"debris_field": "df_entrance"})
+        self.assertEqual(self.g.current_room().id, "skerry_landing")
+        self.assertIn("wire", self.g.steward.inventory)
+
+    def test_steward_can_afford_return(self):
+        self.g.state["beacons"] = {"debris_field": "df_entrance"}
+        self.g.seed.motes = 2
+        self.play("switch miria", "seek debris")
+        self.assertEqual(self.g.current_room().zone, "skerry")
+        self.assertEqual(self.g.seed.motes, 2)
+        self.g.seed.motes = 3
+        self.play("seek debris", "rest")
+        self.assertEqual(self.g.current_room().id, "df_entrance")
+        self.play("seek home")
+        self.assertEqual(self.g.current_room().id, "skerry_landing")
+        self.assertTrue(self.g.seed.alive)
+        self.assertEqual(self.g.seed.motes, 1)
+
+    def test_failed_craft_uses_room_material(self):
+        room = self.g.current_room()
+        room.items.extend(["metal_scraps", "metal_scraps", "wire"])
+        with patch("commands.building.dice.skill_check", return_value=(0, -2, [0]*4)):
+            self.play("craft basic tools")
+        self.assertEqual(room.items.count("metal_scraps"), 1)
+        self.assertIn("wire", room.items)
