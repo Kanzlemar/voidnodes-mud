@@ -126,6 +126,7 @@ class ItemsMixin:
                     return
                 phase = self.state.get("current_phase", "explorer")
                 char_role = "explorer" if phase == "explorer" else "steward"
+                room.remove_item(art_id)
                 char.add_to_inventory(art_id)
                 self._move_artifact(art_id, "inventory", char_role)
                 display.success(f"You pick up the {art.get('name', art_id)}.")
@@ -134,8 +135,8 @@ class ItemsMixin:
                 if not self.state.get("_artifact_found_hint"):
                     self.state["_artifact_found_hint"] = True
                     print()
-                    display.seed_speak("An artifact! You can KEEP it for the stat bonus,")
-                    display.seed_speak("or FEED it to me — I'll convert it into motes.")
+                    display.seed_speak("You found a rare item! Take it home.")
+                    display.seed_speak("KEEP it for its power. Or FEED it to me for motes.")
                 # Mark quest complete when the verdant_wreck zone artifact is found
                 vw_artifact = self.state.get("zone_artifacts", {}).get("verdant_wreck")
                 if art_id == vw_artifact:
@@ -196,6 +197,14 @@ class ItemsMixin:
         else:
             display.narrate(f"There's nothing called '{target}' here to take.")
 
+    def _record_drop(self, art_id, room):
+        status = self.state.setdefault("artifacts_status", {})
+        if room.zone == "skerry":
+            status[art_id] = "stored"
+            self._on_artifact_resolved(art_id)
+        elif art_id not in status or status[art_id] == "kept":
+            status[art_id] = "discovered"
+
     def cmd_drop(self, args):
         if not args:
             display.error("Drop what? DROP <item> or DROP ALL.")
@@ -247,8 +256,7 @@ class ItemsMixin:
                 # Track artifact status if dropping an artifact
                 if item_id in self.artifacts_db:
                     self._move_artifact(item_id, "room", room.id)
-                    self.state.setdefault("artifacts_status", {})[item_id] = "stored"
-                    self._on_artifact_resolved(item_id)
+                    self._record_drop(item_id, room)
                 dropped.append(item_id)
             if dropped:
                 display.narrate("You set everything down.")
@@ -285,8 +293,7 @@ class ItemsMixin:
             char.remove_from_inventory(art_id)
             room.add_item(art_id)
             self._move_artifact(art_id, "room", room.id)
-            self.state.setdefault("artifacts_status", {})[art_id] = "stored"
-            self._on_artifact_resolved(art_id)
+            self._record_drop(art_id, room)
             display.success(f"You set down the {art['name']}.")
             if room.zone == "skerry":
                 display.narrate("It'll be safe here until you decide what to do with it.")
@@ -532,7 +539,10 @@ class ItemsMixin:
         """Feed an item to the world seed for motes."""
         # Artifacts first — they have special feed effects
         art_id, art = self._find_in_db(item_part, self.artifacts_db)
-        if art and (art_id in char.inventory or self.state.get("artifacts_status", {}).get(art_id) == "discovered"):
+        if art and art_id in char.inventory:
+            if self.current_room().zone != "skerry":
+                display.info("Bring it home first.")
+                return
             self._unequip_if_worn(char, art_id)
 
             motes = art["mote_value"]

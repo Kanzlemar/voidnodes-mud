@@ -2,7 +2,7 @@
 
 A text-based adventure game you play by typing commands in your terminal. No graphics, no mouse — just you, a blinking cursor, and a world of floating islands in an endless void.
 
-You control two characters. **Sevarik** explores dangerous zones full of enemies, survivors, and magical artifacts. **Miria** stays home on a floating island called the skerry, where she builds, crafts, and manages the people Sevarik brings back. You switch between them whenever you want.
+You control two characters. **Sevarik** explores dangerous zones full of enemies, survivors, and magical artifacts. **Miria** stays home on a floating island called the skerry, where she builds, crafts, and manages the people Sevarik brings back. You can switch between them when it is safe.
 
 The game uses dice rolls behind the scenes (like a tabletop RPG), so the same fight or conversation can play out differently each time. There's no single right path — explore zones in any order, recruit who you want, and decide whether to keep powerful artifacts or sacrifice them to grow your living World Seed.
 
@@ -48,9 +48,9 @@ Building (as Miria):
 
 Other:
 - `STATUS` to check your character's condition
-- `SWITCH` to swap between Sevarik and Miria
+- `SWITCH MIRIA` or `SWITCH SEVARIK` to change who you play
 - `SAVE` / `QUIT` (the game also auto-saves)
-- `DONE` to end your turn and advance the day
+- `REST` as Miria to sleep until the next day. A trip home also starts a new day.
 
 ## What's the World Seed?
 
@@ -61,6 +61,7 @@ The World Seed is a living magical entity that anchors your home island. You gro
 1. **Debris Field** (easy) — A wrecked ship floating in the void. Watch out for rats and automatons.
 2. **Coral Thicket** (medium) — A bioluminescent ecosystem. Stranger creatures here.
 3. **Frozen Wreck** (hard) — An ancient ship locked in void-ice. The biggest challenges and choices.
+4. **Verdant Wreck** — Roots block the path. Can you find a way through?
 
 ## For Parents
 

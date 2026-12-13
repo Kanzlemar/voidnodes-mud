@@ -3,6 +3,7 @@
 import json
 import os
 import random
+import tempfile
 from pathlib import Path
 
 SAVE_DIR = Path(__file__).parent.parent / "saves"
@@ -69,8 +70,14 @@ def save_game(state):
     seed_name = state.get("world_seed_name", "Tuft")
     slot = _slot_name_for(seed_name)
     filepath = SAVE_DIR / f"{slot}.json"
-    with open(filepath, "w") as f:
-        json.dump(state, f, indent=2)
+    # A failed write must leave the last playable save intact.
+    temp = tempfile.NamedTemporaryFile(dir=SAVE_DIR, mode="w", delete=False)
+    try:
+        with temp:
+            json.dump(state, temp, indent=2)
+        os.replace(temp.name, filepath)
+    finally:
+        Path(temp.name).unlink(missing_ok=True)
     return filepath
 
 
@@ -337,6 +344,11 @@ def _spawn_zone_npcs(zones, npcs, all_rooms):
                 continue
             room_id = npc.get("location")
             if room_id and room_id in all_rooms:
+                if all_rooms[room_id].get("enemies"):
+                    # Keep introductions safe, even when the entire pool spawns.
+                    safe = [r for r in zone["rooms"] if not r.get("enemies")]
+                    room_id = min(safe, key=lambda r: len(r.get("npcs", [])))["id"]
+                    npc["location"] = room_id
                 all_rooms[room_id].setdefault("npcs", []).append(npc_id)
         for npc_id in pool:
             if npc_id not in chosen:
@@ -367,6 +379,12 @@ def _spawn_zone_artifacts(zones, artifacts):
 
 def new_game_state():
     """Create a fresh game state from data files."""
+    # SKIP and quitting before the naming prompt must also get a fresh slot.
+    seed_name = "Tuft"
+    number = 2
+    while seed_name_taken(seed_name):
+        seed_name = f"Tuft {number}"
+        number += 1
     characters = load_data_file("characters.json")
     zones = _load_zones()
     skerry = load_data_file("skerry.json")
@@ -429,7 +447,7 @@ def new_game_state():
         "bonded_with_seed": False,
         "explorer_name": "Sevarik",
         "steward_name": "Miria",
-        "world_seed_name": "Tuft",
+        "world_seed_name": seed_name,
         "recruited_npcs": [],
         "discovered_recipes": ["rope", "torch", "basic_tools", "bandages"],  # Start knowing basic recipes
         "zones_cleared": 0,

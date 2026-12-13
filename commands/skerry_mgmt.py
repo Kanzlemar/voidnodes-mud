@@ -444,13 +444,13 @@ class SkerryMgmtMixin:
         """Mark an agent as inactive — add to agents_db so they appear on the skerry."""
         if role == "explorer":
             agent_id = self.explorer_name.lower()
-            location = "skerry_landing"
+            location = self.state["explorer_location"]
             agent_data = {
                 "name": self.explorer_name,
                 "role": "explorer",
                 "location": location,
                 "dialogue": {
-                    "greeting": f"{self.explorer_name} nods. 'Back from the void. What do you need?'",
+                    "greeting": f"{self.explorer_name} nods. 'What do you need?'",
                     "idle": f"'{self.seed_name} is focused on you right now. I'll wait.'",
                     "happy": "'The skerry. It's not much, but it's worth fighting for.'",
                 },

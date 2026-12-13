@@ -10,7 +10,13 @@ class ArtifactsMixin:
         """Called when any artifact is resolved. Increments zones_cleared for zone artifacts."""
         # Only zone artifacts count as zone clears
         zone_artifacts = self.state.get("zone_artifacts", {})
-        if art_id in zone_artifacts.values():
+        for zone_id, chosen in zone_artifacts.items():
+            if chosen != art_id:
+                continue
+            cleared = self.state.setdefault("cleared_zones", [])
+            if zone_id in cleared:
+                return
+            cleared.append(zone_id)
             self.state["zones_cleared"] = self.state.get("zones_cleared", 0) + 1
             results = aspects.check_auto_heal(self)
             for char_key, original_sev, consequence_text, event_type in results:
@@ -20,44 +26,15 @@ class ArtifactsMixin:
                 else:
                     display.info(f"  {char_name}'s {original_sev} injury ({consequence_text}) is improving.")
 
-            # Unload the cleared zone's rooms and enemies from runtime
-            zone_id = None
-            for zid, aid in zone_artifacts.items():
-                if aid == art_id:
-                    zone_id = zid
-                    break
-            if zone_id:
-                self._unload_zone(zone_id)
-
-    def _unload_zone(self, zone_id):
-        """Remove a cleared zone's rooms and enemies from runtime dicts.
-
-        Keeps the entry room so the landing pad can still show the zone
-        as a (depleted) destination. NPCs stay in npcs_db (their source
-        of truth). Zone data stays in state["zones"] for save/load.
-        """
-        zone = self.state.get("zones", {}).get(zone_id)
-        if not zone:
+            self._make_zone_safe(zone_id)
             return
-        entry_room = zone.get("entry_room")
-        # Remove zone rooms from self.rooms (except entry room)
-        for room_data in zone.get("rooms", []):
-            room_id = room_data["id"]
-            if room_id == entry_room:
-                continue
-            # Don't unload the room if a player character is currently in it
-            if self.state.get("explorer_location") == room_id:
-                continue
-            if self.state.get("steward_location") == room_id:
-                continue
-            self.rooms.pop(room_id, None)
-        # Remove zone enemies from self.enemies_db
-        for enemy in zone.get("enemies_data", []):
-            self.enemies_db.pop(enemy["id"], None)
-        # Track which zones have been unloaded
-        self.state.setdefault("unloaded_zones", [])
-        if zone_id not in self.state["unloaded_zones"]:
-            self.state["unloaded_zones"].append(zone_id)
+
+    def _make_zone_safe(self, zone_id):
+        """Keep the rooms and their contents for later beacon trips."""
+        for data in self.state["zones"].get(zone_id, {}).get("rooms", []):
+            room = self.rooms.get(data["id"])
+            if room:
+                room.enemies.clear()
 
     def cmd_feed(self, args):
         """FEED <item> — shorthand for GIVE <item> TO <seed>."""
@@ -82,14 +59,10 @@ class ArtifactsMixin:
         art_id, art = self._find_in_db(target, self.artifacts_db)
         if art:
             char = self.current_character()
-            already_held = art_id in char.inventory
-            status = self.state.get("artifacts_status", {}).get(art_id)
-            if already_held or status == "discovered":
-                if not already_held:
-                    phase = self.state.get("current_phase", "explorer")
-                    char_role = "explorer" if phase == "explorer" else "steward"
-                    char.add_to_inventory(art_id)
-                    self._move_artifact(art_id, "inventory", char_role)
+            if self.state.get("artifacts_status", {}).get(art_id) == "kept":
+                display.info("You already chose to keep it.")
+                return
+            if art_id in char.inventory:
                 self.state.setdefault("artifacts_status", {})[art_id] = "kept"
                 self._on_artifact_resolved(art_id)
 

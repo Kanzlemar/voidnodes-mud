@@ -51,22 +51,12 @@ def show_prologue_intro():
     print()
     print(f"  {display.DIM}{'─' * 48}{display.RESET}")
     print()
-    display.info("  You come to awareness in a sea of emptiness,")
-    display.info("  sensing nothing but still sensing.")
+    display.info("  You wake in the dark. A ship drifts past in two big chunks.")
+    display.info("  A small hill floats by. Its trees still have green leaves.")
+    display.info("  This is the void. Lost bits of old worlds end up here.")
     print()
-    display.info("  Between the worlds that were and the worlds that might be,")
-    display.info("  there is a space — vast, dark, full of drifting wreckage.")
-    display.info("  Shattered ships and uprooted earth, all dissolving slowly")
-    display.info("  into nothing.")
-    print()
-    print(f"  {display.DIM}{'─' * 48}{display.RESET}")
-    print()
-
-    display.narrate("Something reaches toward you through the dark — a thread")
-    display.narrate("of green light, thin and fragile. It pulses like a heartbeat.")
-    print()
-    display.narrate("It hesitates at the edge of your awareness, then presses")
-    display.narrate("gently against your thoughts. A warmth. An invitation.")
+    display.narrate("A thin green thread of light moves toward you.")
+    display.narrate("It beats like a heart. You feel a soft tug.")
     print()
 
     display.seed_speak("... you. I can feel you.")
@@ -74,7 +64,7 @@ def show_prologue_intro():
     display.seed_speak("I've been alone so long. Please — let me in.")
     print()
 
-    _tutorial_prompt(f"Try {display.BOLD}BOND{display.BRIGHT_YELLOW} to accept the connection.")
+    _tutorial_prompt(f"Try {display.BOLD}BOND{display.BRIGHT_YELLOW} to let the light in.")
 
 
 def show_skip_message():
@@ -127,9 +117,7 @@ def after_command(cmd, args, game):
     if step == "first_look" and cmd == "look":
         game.state["tutorial_step"] = "invoke_practice"
         print()
-        display.seed_speak("Good. The clearing, the paths, the edges of things?")
-        display.seed_speak("You see that with your eyes.")
-        print()
+        display.seed_speak("Look at the piles of scrap. What can you use?")
         room = game.current_room()
         if room:
             all_aspects = []
@@ -140,46 +128,34 @@ def after_command(cmd, args, game):
             if all_aspects:
                 aspect_list = ". ".join(display.aspect_text(a) for a in all_aspects)
                 display.seed_speak(f"See those? {aspect_list}.")
-                display.seed_speak("Those are aspects — the deeper nature of things.")
-                display.seed_speak("The big one covers this whole zone. The others are specific to where you're standing.")
-            print()
-        display.seed_speak("Thanks to our connection, you can INVOKE them.")
-        display.seed_speak("It costs a fate point, but it sharpens your next action —")
-        display.seed_speak("a bonus that stacks on whatever you do next.")
-        display.seed_speak("You have three fate points. They refresh each day.")
-        print()
-        display.seed_speak("There's salvage worth picking through here. Try invoking")
-        display.seed_speak("an aspect before you dig in.")
-        _tutorial_prompt("INVOKE <aspect> to call on it, then SCAVENGE.")
+                display.seed_speak("Each clue is called an aspect. Use one to help you.")
+        display.seed_speak("You get three fate points each day.")
+        display.seed_speak("Spend one to help you find things in the trash.")
+        _tutorial_prompt("Type INVOKE TRASH.")
         return False
 
     if step == "invoke_practice" and cmd == "invoke":
+        if not game.pending_invoke_bonus and game.current_room().id == "skerry_junkyard" and game.current_character().fate_points > 0:
+            _tutorial_prompt("Try INVOKE TRASH.")
+            return False
         game.state["tutorial_step"] = "scavenge_practice"
         print()
-        display.seed_speak("Good. That bonus is floating now — it'll attach to your")
-        display.seed_speak("next skill check, whatever it is.")
-        print()
-        _tutorial_prompt("Now SCAVENGE to search for useful materials.")
+        display.seed_speak("Good! That clue will help on your next roll.")
+        _tutorial_prompt("Type SCAVENGE to look for things you can use.")
         return False
 
     if step == "scavenge_practice" and cmd == "scavenge":
         game.state["tutorial_step"] = "scavenge_again"
         print()
-        display.seed_speak("See that DC? That's the difficulty. It goes up each time")
-        display.seed_speak("you search the same spot — the easy pickings thin out.")
-        display.seed_speak("Come back the next day, though, and you'll spot things you missed.")
-        print()
-        display.seed_speak("Try again — without invoking this time. Invoking is a way")
-        display.seed_speak("of pulling at your fate. You can only do it so many times")
-        display.seed_speak("a day, unless you find ways to manipulate your fate.")
-        print()
-        _tutorial_prompt("SCAVENGE again to see how it feels without the bonus.")
+        display.seed_speak("DC is the score you need. It goes up each time you dig.")
+        display.seed_speak("It gets easier again the next day.")
+        _tutorial_prompt("Try SCAVENGE again. This time you have no extra help.")
         return False
 
     if step == "scavenge_again" and cmd == "scavenge":
         game.state["tutorial_step"] = "movement"
         print()
-        display.seed_speak("Now — let's have a look around. Survey our domain.")
+        display.seed_speak("Let's see the rest of our island.")
         exits = _exit_hint(game)
         _tutorial_prompt(f"Pick a direction — {exits}.")
         return False
@@ -229,9 +205,8 @@ def after_command(cmd, args, game):
             game.state["tutorial_complete"] = True
             game._transition_to_day1()
             print()
-            display.seed_speak("Head south to the landing pad. I can feel nodes")
-            display.seed_speak("of wreckage in the void — there's salvage out there.")
-            display.seed_speak("SEEK to follow them.")
+            display.seed_speak("Go south twice to reach the landing pad.")
+            display.seed_speak("Type SEEK to see where you can go.")
         return False
 
     return False
@@ -244,9 +219,8 @@ def _show_sevarik_encounter(game):
     seed_name = game.state.get("world_seed_name", "the seed")
     explorer_name = game.state.get("explorer_name", "Sevarik")
     print()
-    display.narrate("A scarred man sits in the shelter's entrance, sharpening")
-    display.narrate("a makeshift blade on a chunk of salvaged stone. He rises")
-    display.narrate("as you approach — watchful, tense, but not hostile.")
+    display.narrate("A man sits by the door. A scar runs down his cheek.")
+    display.narrate("He stands up when he sees you.")
     print()
     print(f"  {display.npc_name(explorer_name)}: \"You bonded with the world seed?\"")
     print(f"  {display.npc_name(explorer_name)}: \"And named it... {seed_name}?\"")
@@ -262,30 +236,11 @@ def _show_the_split(game):
     steward_name = game.state.get("steward_name", "Miria")
     display.divider()
     print()
-    display.seed_speak("Listen. There's something you need to understand.")
-    print()
-
-    display.seed_speak("We can't survive here alone. Not for long. It takes")
-    display.seed_speak("a team.")
-    print()
-
-    display.narrate(f"You are {display.GREEN}{steward_name}{display.RESET} — a healer, an organizer, the one who")
-    display.narrate("keeps broken things alive. You tend the skerry: crafting,")
-    display.narrate("building, managing whoever else washes up here.")
-    print()
-
-    display.narrate(f"{display.CYAN}{explorer_name}{display.RESET} — the man before you — is a fighter, a scout.")
-    display.narrate("He steps off the edge into the void to scavenge resources,")
-    display.narrate("fight threats, and find survivors.")
-    print()
-
-    display.seed_speak("I can only focus on one of you at a time, though.")
-    display.seed_speak("Perhaps that will change later, as we expand the skerry.")
-    display.seed_speak("I'm limited in what I can protect, for now.")
-    print()
-
-    display.seed_speak("Before we go further — CHECK the skerry. See how we're doing.")
-    _tutorial_prompt("CHECK SKERRY to see an overview of our domain.")
+    display.seed_speak("This little island is our home. We call it the skerry.")
+    display.narrate(f"You are {display.GREEN}{steward_name}{display.RESET}. You build homes and care for the sick.")
+    display.narrate(f"{display.CYAN}{explorer_name}{display.RESET} can cross the void. He looks for lost people.")
+    display.seed_speak("I can help one of you at a time.")
+    _tutorial_prompt("Type CHECK SKERRY to see how our home is doing.")
 
     game.state["tutorial_step"] = "check_seed"
 
@@ -299,7 +254,7 @@ def get_current_hint(step, game_state=None, game=None):
 
     if step == "awakening":
         display.narrate("A thread of green light pulses before you, waiting.")
-        _tutorial_prompt("Try BOND to accept the connection.")
+        _tutorial_prompt("Try BOND to let the light in.")
     elif step == "naming":
         display.seed_speak("I don't have a name. Not one anyone's given me.")
         display.seed_speak("What would you call me?")
@@ -307,10 +262,10 @@ def get_current_hint(step, game_state=None, game=None):
             game_state["awaiting_world_seed_name"] = True
     elif step == "first_look":
         display.seed_speak("Now, let me help you perceive.")
-        _tutorial_prompt("Go ahead and LOOK to see your surroundings.")
+        _tutorial_prompt("Type LOOK to see what is here.")
     elif step == "invoke_practice":
         display.seed_speak("Try calling on one of those aspects.")
-        _tutorial_prompt("INVOKE <aspect> to call on it, then SCAVENGE.")
+        _tutorial_prompt("Try INVOKE TRASH. Then type SCAVENGE.")
     elif step == "scavenge_practice":
         display.seed_speak("You've got a bonus waiting. Put it to use.")
         _tutorial_prompt("SCAVENGE to search for useful materials.")

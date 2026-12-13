@@ -83,6 +83,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         self.combat_boost = 0  # one-use +2 from ties
         self.combat_consequences_taken = 0  # for CONCEDE FP calculation
         self.scene_invoked_aspects = set()  # aspects invoked this scene (reset on day change)
+        self.enemy_has_invoked = False
         self.enemy_compel_boost = 0  # +2 from compel accept (enemy_boost effect)
         self.in_compel = False
         self.compel_data = None
@@ -191,8 +192,20 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         else:
             display.narrate(f"Day {self.state['day']}, {phase} phase.\n")
 
+    # Persist the current turn so quitting cannot erase a fight or a paid bonus.
+    TURN_FIELDS = (
+        "in_combat", "combat_target", "defend_invoke_bonus", "exploit_advantages",
+        "combat_boost", "combat_consequences_taken", "enemy_compel_boost",
+        "enemy_has_invoked", "compel_triggered", "in_compel", "compel_data",
+        "pending_invoke_bonus", "pending_invoke_aspect", "pending_invoke_affinity",
+    )
+
     def _hydrate(self):
         """Populate live objects from state dict."""
+        turn = self.state.get("turn", {})
+        for field in self.TURN_FIELDS:
+            if field in turn:
+                setattr(self, field, turn[field])
         self.explorer = Character(self.state["explorer"])
         self.steward = Character(self.state["steward"])
         self.seed = WorldSeed(self.state["seed"])
@@ -206,28 +219,30 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         self.specimens_db = farming.load_specimens()
         self.scene_invoked_aspects = set(self.state.get("scene_invoked_aspects", []))
 
-        # Build rooms dict — skip zones that were previously unloaded
-        # (but keep entry rooms so the landing pad still shows them)
+        # Old saves dropped cleared interiors from memory. Keep their saved
+        # layout and loot so the steward can return by beacon.
         self.rooms = {}
-        unloaded = set(self.state.get("unloaded_zones", []))
+        cleared = set(self.state.pop("unloaded_zones", []))
         for zone_id, zone in self.state.get("zones", {}).items():
-            if zone_id in unloaded:
-                # Only load the entry room for depleted zones
-                entry_id = zone.get("entry_room")
-                for room_data in zone.get("rooms", []):
-                    if room_data["id"] == entry_id:
-                        self.rooms[room_data["id"]] = Room(room_data)
-                        break
-                continue
             for room_data in zone.get("rooms", []):
                 self.rooms[room_data["id"]] = Room(room_data)
             for enemy in zone.get("enemies_data", []):
                 self.enemies_db[enemy["id"]] = enemy
+            if self._is_zone_depleted(zone_id):
+                cleared.add(zone_id)
+        if self.in_combat and "enemy" in turn:
+            self.enemies_db.setdefault(self.combat_target, turn["enemy"])
+        self.state["cleared_zones"] = sorted(cleared.union(self.state.get("cleared_zones", [])))
+        for zone_id in self.state["cleared_zones"]:
+            self._make_zone_safe(zone_id)
         for room_data in self.state.get("skerry", {}).get("rooms", []):
             self.rooms[room_data["id"]] = Room(room_data)
 
     def _dehydrate(self):
         """Write live objects back to state dict for saving."""
+        self.state["turn"] = {key: getattr(self, key) for key in self.TURN_FIELDS}
+        if self.in_combat and self.combat_target in self.enemies_db:
+            self.state["turn"]["enemy"] = self.enemies_db[self.combat_target]
         self.state["explorer"] = self.explorer.to_dict()
         self.state["steward"] = self.steward.to_dict()
         self.state["seed"] = self.seed.to_dict()
@@ -338,6 +353,11 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             display.display_seed(self.seed.to_dict(), name=self.seed_name)
             print()
 
+        if self.in_combat:
+            display.warning("You are still in a fight. Try ATTACK or RETREAT.")
+        if self.in_compel and self.compel_data:
+            self._present_compel(self.compel_data, self.compel_data.get("_environmental", False))
+
         while self.running:
             try:
                 phase = self.state["current_phase"]
@@ -352,6 +372,9 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                         continue
                     if not name:
                         display.seed_speak("Go on. Anything you like.")
+                        continue
+                    if len(name) > 40 or any(c in name for c in '/\\:*?"<>|') or not name.isprintable():
+                        display.error("Try a short name with letters and spaces.")
                         continue
                     # Title-case the name
                     name = name.strip().title()
@@ -643,19 +666,11 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             print()
             display.narrate("And then it pulls.")
             print()
-            display.narrate("The void blurs past you — wreckage, dust, the husks of")
-            display.narrate("dead ships — until something appears ahead. Small against")
-            display.narrate("the emptiness. A jagged chunk of earth and stone, floating")
-            display.narrate("in nothing, wrapped in a faint green shimmer like a bubble")
-            display.narrate("about to burst. Roots dangle from its underside. A few")
-            display.narrate("stubborn plants cling to the top.")
+            display.narrate("Bits of old ships fly past. You see a small island.")
+            display.narrate("Roots hang from it like loose bits of string.")
+            display.narrate("A green glow wraps the island in a bubble.")
             print()
-            display.narrate("It's tiny. Fragile. The shimmer pulses in time with")
-            display.narrate("the tendril around you.")
-            print()
-            display.narrate("The tendril draws you through the membrane — a moment")
-            display.narrate("of warmth, of resistance — and then your feet find")
-            display.narrate("solid ground.")
+            display.narrate("The light pulls you in. Your feet touch the ground.")
             # Tutorial after_command handles room display and naming
         else:
             # Non-tutorial bond (defensive — shouldn't normally happen)
@@ -707,6 +722,9 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             display.info(f"  Type SWITCH FOCUS TO {self.explorer_name.upper()}.")
 
     def cmd_switch(self, args):
+        if self.in_combat:
+            display.error("You are in a fight. Finish it, RETREAT, or CONCEDE first.")
+            return
         if not args:
             display.error("Switch focus to whom?")
             return
@@ -769,12 +787,12 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                         from_role=from_role, to_role=target_role)
         self.save_game(silent=True)
 
+        explorer_home = self.rooms[self.state["explorer_location"]].zone == "skerry"
         if target_role == "steward":
             # Explorer → Steward (focus shift only — no day increment)
             self.state["current_phase"] = "steward"
-            self.explorer.clear_stress()
-            self.in_combat = False
-            self.combat_target = None
+            if explorer_home:
+                self.explorer.clear_stress()
 
             print()
             display.narrate(f"Day {self.state['day']}.")
@@ -786,7 +804,8 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             display.narrate(f"{self.steward_name}. {self.seed_name}'s presence floods back in.")
 
             # Followers arrive at the skerry with the explorer
-            self._followers_to_skerry()
+            if explorer_home:
+                self._followers_to_skerry()
 
             # Deactivate explorer, activate steward
             self._deactivate_agent("explorer")
@@ -827,7 +846,8 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
             self._activate_agent("explorer")
 
             # Followers rejoin the explorer
-            self._followers_rejoin_explorer()
+            if explorer_home:
+                self._followers_rejoin_explorer()
 
             print()
             display.phase_banner("explorer", day, self.explorer_name, self.steward_name)

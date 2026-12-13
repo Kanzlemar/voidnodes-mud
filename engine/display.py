@@ -388,15 +388,15 @@ def display_help(phase, seed_name="Tuft"):
     """Display available commands for current phase."""
     header("Available Commands")
     general = [
-        ("LOOK [thing]", "Examine surroundings or a specific thing"),
-        ("IH [thing]", "List objects here, or examine something"),
+        ("LOOK [thing]", "Look around or look at one thing"),
+        ("IH [thing]", "See what is here"),
         ("GO <direction>", "Move (NORTH/SOUTH/EAST/WEST/UP/DOWN, or N/S/E/W)"),
-        ("GREET / TALK <npc>", "Greet an NPC (may trigger encounters)"),
+        ("GREET / TALK <npc>", "Say hello or start a chat"),
         (f"CHECK <target>", f"Check NPC, {seed_name}, skerry, stores, or vault"),
-        ("INVENTORY", "Show your inventory"),
+        ("INVENTORY", "See what you carry"),
         ("STATUS", "Show your character sheet"),
         ("MAP [zone/ALL]", "Show the zone map"),
-        ("SWITCH FOCUS TO <name>", "Switch active agent"),
+        ("SWITCH FOCUS TO <name>", "Play as the other person"),
         ("SAVE", "Save the game"),
         ("QUIT", "Save and exit"),
         ("HELP", "Show this help"),
@@ -410,17 +410,20 @@ def display_help(phase, seed_name="Tuft"):
         return
 
     exploration = [
-        ("SCAVENGE", "Search the room for materials and artifacts"),
+        ("SCAVENGE", "Look for things you can use"),
         ("PROBE <thing>", "Examine a discovered artifact or item"),
         ("SEEK [aspect]", f"Cross the void to a node (costs 1 {seed_name} mote)"),
         ("RETREAT", f"Emergency retreat (costs {seed_name} motes)"),
-        ("RECRUIT <npc>", "Try to recruit an NPC"),
+        ("PLACE BEACON", "Mark a cleared spot for the steward"),
+        ("RECLAIM BEACON", "Take your beacon back"),
+        ("CHECK BEACONS", "See the spots you marked"),
+        ("RECRUIT <npc>", "Ask someone to join you"),
     ]
     combat = [
         ("ATTACK <target>", "Attack an enemy"),
-        ("EXPLOIT <aspect>", "Set up a tactical advantage (free +2)"),
-        ("DEFEND", "Take a defensive stance (+2 defense)"),
-        ("CONCEDE", "Surrender combat (gain fate points)"),
+        ("EXPLOIT <aspect>", "Find a weak spot (+2)"),
+        ("DEFEND", "Block a hit (+2)"),
+        ("CONCEDE", "Give up the fight for fate points"),
     ]
     items = [
         ("TAKE <item>", "Pick up an item"),
@@ -428,9 +431,9 @@ def display_help(phase, seed_name="Tuft"):
         ("GIVE <item> TO <target>", f"Give to NPC, agent, or {seed_name}"),
         (f"FEED <item>", f"Shorthand for GIVE <item> TO {seed_name}"),
         ("USE <item>", "Use an item"),
-        ("WEAR <item>", "Equip clothing or artifact"),
-        ("REMOVE <item>", "Unequip something"),
-        ("KEEP <item>", "Keep an artifact for its stat bonus"),
+        ("WEAR <item>", "Put on clothes or a rare item"),
+        ("REMOVE <item>", "Take it off"),
+        ("KEEP <item>", "Keep a rare item for its power"),
         ("INVOKE <aspect>", "Spend a fate point for +2 on next action"),
         ("ASPECTS", "Show your aspects"),
         ("CRAFT <recipe>", "Craft an item from materials"),
@@ -443,11 +446,11 @@ def display_help(phase, seed_name="Tuft"):
         ("BUILD <structure>", "Build a skerry structure"),
         ("SETTLE <npc> [IN room]", "Settle an NPC on the skerry"),
         ("ASSIGN <npc> <task>", "Assign an NPC to a task"),
-        ("ORGANIZE", "View all NPC assignments"),
-        ("TASKS", "Show subtask queues"),
+        ("ORGANIZE", "See who does each job"),
+        ("TASKS", "See what jobs come next"),
         ("QUEUE [recipe]", "Set the workshop craft queue"),
         ("UNQUEUE <recipe>", "Remove from craft queue"),
-        ("REST", "Advance the day"),
+        ("REST", "Sleep until the next day"),
     ]
     farming = [
         ("PLANT <specimen> [plot]", "Plant a specimen in a garden plot"),
@@ -455,7 +458,7 @@ def display_help(phase, seed_name="Tuft"):
         ("SURVEY", "View all garden plots and growth"),
         ("UPROOT <plot>", "Remove a plant from a plot"),
         ("STORE <food>", "Move food to stores"),
-        ("SELECT <plot> FOR <trait>", "Selective breed for a trait"),
+        ("SELECT <plot> FOR <trait>", "Pick a trait to pass on"),
         ("CROSS <plot> WITH <plot>", "Cross-pollinate two plants"),
         ("CLONE <plot>", "Clone a cutting/transplant"),
         ("BANK <plot>", "Store plant genetics in vault"),
