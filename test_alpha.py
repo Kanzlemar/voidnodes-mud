@@ -347,6 +347,39 @@ class AlphaTests(unittest.TestCase):
                 self.assertEqual(state["artifacts_status"]["wax_feather"], "kept")
                 self.assertEqual(state["explorer_location"], "skerry_landing")
 
+    def test_recruit_retry_after_reload_and_dawn(self):
+        random.seed(0)
+        self.g = Game()
+        self.g.new_game()
+        self.play("skip", "east", "south", "seek dead ship")
+        self.g.explorer.fate_points = 1
+        self.play("recruit varis")
+        self.assertTrue(self.g.in_recruit)
+        self.assertEqual(self.g.explorer.fate_points, 1)
+        self.g._handle_recruit_input("quit")
+        self.play("save")
+        slot = save._slot_name_for(self.g.state["world_seed_name"])
+        self.g = Game()
+        self.g.load(slot)
+        self.play("recruit varis")
+        self.assertTrue(self.g.in_recruit)
+        self.assertEqual(self.g.explorer.fate_points, 0)
+        with redirect_stdout(io.StringIO()) as loss:
+            self.g._handle_recruit_input("quit")
+        with redirect_stdout(io.StringIO()) as refusal:
+            self.play("recruit varis")
+        self.assertFalse(self.g.in_recruit)
+        self.assertEqual(self.g.explorer.fate_points, 0)
+        self.assertEqual(self.g.npcs_db["varis"]["recruit_attempts"], 2)
+        self.play("seek home")
+        points = self.g.explorer.fate_points
+        self.assertGreater(points, 0)
+        self.play("seek dead ship", "recruit varis")
+        self.assertTrue(self.g.in_recruit)
+        self.assertEqual(self.g.explorer.fate_points, points - 1)
+        for msg in (loss, refusal):
+            self.assertIn("SEEK HOME", msg.getvalue())
+
     def test_end_talk_keeps_earned_win(self):
         from engine import recruit
 

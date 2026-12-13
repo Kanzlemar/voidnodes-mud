@@ -1,0 +1,23 @@
+# Help build Voidnodes
+
+Start with [issue #1](https://github.com/eleanorkonik/voidnodes-mud/issues/1). It lists ready tasks, dependencies and later work. The first goal is a full trip, a rescue, a job at home and another trip after saving.
+
+## Pick a task
+
+1. Check the issue thread, assignees, open PRs and current main. Pick an unclaimed ready task. Leave a comment with your handle, scope and branch. Recheck before editing. The first active claim takes priority.
+2. Use a branch such as `issue-4-tutorial` from current main. A fork works too. Keep unrelated changes out. If you need the same files as another contributor, agree on a split in the issue first.
+3. If blocked, post what you tried and what remains. Release your claim if you stop. Report new bugs with steps, expected result, actual result and revision. Link them to #1.
+
+## Make it playable
+
+- Use Python 3.10+ and the standard library. Run `python3 main.py` in a clean copy. See [PLAY.md](PLAY.md) for a walkthrough unless doing a blind test.
+- Aim for US grade 3 in prompts, errors, help and story. Use short words and vivid details. Keep the puzzle deep. Give a useful next move.
+- Use roles and stable IDs. Tuft, Miria and Sevarik are defaults. Recruit people on the skerry and assign jobs.
+- Give players clues they can use without knowing an old story. Let choices have visible effects.
+- Preserve older worlds. Use temporary saves and synthetic data. Never post real saves, private notes or personal details.
+
+## Hand off your work
+
+Run `python3 -m unittest discover` from the repo root. Add a regression test for a fix. Try the changed commands with a fresh save and reload it. Tests can patch `engine.save.SAVE_DIR` to a temporary folder as in `test_alpha.py`.
+
+Open one focused PR with `Closes #N`, test results, play steps and known gaps. Link it on the issue. Leave integration to the maintainer. For playtest-only tasks, post a short report on the issue. Say whether a person or an agent played.

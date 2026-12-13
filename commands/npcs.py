@@ -378,6 +378,17 @@ class NpcsMixin:
         them = npc_name if npc_name else "them"
         display.seed_speak(f"RECRUIT {them}, and I can bring them safely home with you.")
 
+    def _recruit_retry_hint(self, name):
+        if self.current_character().fate_points:
+            display.info(f"Try RECRUIT {name.upper()} again. It costs 1 fate point.")
+            return
+        display.info("You need 1 fate point to try again.")
+        if self.current_room().zone == "skerry":
+            display.info("As the steward, type REST. You get points back at dawn.")
+        else:
+            display.info("Go back to where you landed. Type SEEK HOME.")
+            display.info("You get points back at dawn.")
+
     def cmd_recruit(self, args):
         if self.state["current_phase"] == "steward":
             display.narrate("Everyone here has already chosen to stay.")
@@ -425,9 +436,9 @@ class NpcsMixin:
         attempts = npc.get("recruit_attempts", 0)
         if attempts > 0:
             if not char.spend_fate_point():
-                display.error(f"You need 1 fate point to try recruiting {npc['name']} again. (You have {char.fate_points} FP.)")
+                self._recruit_retry_hint(npc["name"])
                 return
-            display.info(f"  Spent 1 fate point to retry. (Fate Points remaining: {char.fate_points})")
+            display.info(f"You spent 1 fate point. You have {char.fate_points} left.")
 
         # FATE roll — sets puzzle difficulty
         invoke_bonus = self._consume_invoke_bonus(skill="Rapport")
@@ -767,7 +778,7 @@ class NpcsMixin:
             npc["recruit_attempts"] = npc.get("recruit_attempts", 0) + 1
             display.narrate(self._sub_dialogue(npc["dialogue"].get("recruit_fail", f"{npc_name} isn't convinced yet.")))
             display.info(f"  Score: {state['score']}/{state['threshold']} (variant: {seed_hex})")
-            display.info(f"  Try RECRUIT {npc_name.upper()} again for one fate point.")
+            self._recruit_retry_hint(npc_name)
             display.info("  Watch the low numbers. Step on a color before it hits zero.")
             self._log_event("recruit_failed", comic_weight=3,
                             npc_name=npc_name, npc_id=npc_id,

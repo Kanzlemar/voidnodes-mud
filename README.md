@@ -1,5 +1,7 @@
 # Voidnodes MUD
 
+Want to help? Start with the [issue queue](https://github.com/eleanorkonik/voidnodes-mud/issues/1) and [contributor guide](AGENTS.md).
+
 A text-based adventure game you play by typing commands in your terminal. No graphics, no mouse — just you, a blinking cursor, and a world of floating islands in an endless void.
 
 You control two characters. **Sevarik** explores dangerous zones full of enemies, survivors, and magical artifacts. **Miria** stays home on a floating island called the skerry, where she builds, crafts, and manages the people Sevarik brings back. You can switch between them when it is safe.
