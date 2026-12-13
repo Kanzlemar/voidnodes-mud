@@ -79,6 +79,18 @@ Keep playtest logging opt-in. Respect the limits of the record. An unknown actio
 
 **Voidnodes must work for one, two, three, or four people in one shared world.** Each person can choose steward or explorer, stick with that role, switch sides, or take over from a friend. Two roles do not set a two-player limit. Nobody should have to fill an unwanted job so the others can play.
 
+### Design around one household
+
+Start with two people who want to spend an evening together. Then try the same loop with a family of four. Two anchor playtests are a woman and a man playing as a couple, and two parents playing with a boy and a girl. Anyone can take either role. Let interest and experience guide the split. Swap who leads on the next outing.
+
+Give the household a shared goal and each person a decision that changes someone else's options. For example, a storm is coming. One player spots a dry path. Another decides what to carry back. At home, a third picks a place for a shelter and a fourth decides how to spend the last boards. A child should be able to make a choice the adults have to think about. With two players, each can take a larger part of the same problem.
+
+Try this at the end of a session. Ask each player what someone else did that changed their plan. If one person made all the choices and the others just typed them in, revisit the scene.
+
+### Play together, then save for next time
+
+The alpha needs a shared session and a world that survives between sessions. The household can close the game and pick up where it left off. A session host can stop when play ends. No always-on server or outside trading partner is required.
+
 Support both ways to play for groups of two, three, and four.
 
 - **One terminal, taking turns.** Pass control in the text stream. Make it clear whose turn it is, where they are, and what is still in progress. Passing the keyboard and switching roles are separate choices.
@@ -97,3 +109,7 @@ Make switches clear and safe. Show who is acting and what they take over. Keep p
 Test solo, then test both ways of playing at each group size from two through four. Start fresh and resume from a save for all seven cases. Try a group that prefers the same role as well as a mixed group. Let everyone try both roles and hand a task back. Check that no action, cost, or reward happens twice.
 
 Ask each player **“What did you decide? What changed? What would you try next?”** Ask when they felt stuck, idle, or busy with chores. If the steward waits for the explorer to have the adventure, or the explorer just runs errands for the steward, the design needs another pass. Automated tests can check state. People tell us whether they want another turn.
+
+### Later, let worlds trade
+
+Friends can keep separate worlds, each with its own skerry, history and pace. A persistent server could let them arrange occasional trades. Think of a friend offering a seed from a line they have tended for months. Keep the line's traits and origin intact when it changes hands. A household that never trades should still be able to enjoy the full core loop.
