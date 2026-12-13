@@ -21,3 +21,11 @@ Start with [issue #1](https://github.com/eleanorkonik/voidnodes-mud/issues/1). I
 Run `python3 -m unittest discover` from the repo root. Add a regression test for a fix. Try the changed commands with a fresh save and reload it. Tests can patch `engine.save.SAVE_DIR` to a temporary folder as in `test_alpha.py`.
 
 Open one focused PR with `Closes #N`, test results, play steps and known gaps. Link it on the issue. Leave integration to the maintainer. For playtest-only tasks, post a short report on the issue. Say whether a person or an agent played.
+
+## Find work and track progress
+
+- [Ready for help](https://github.com/eleanorkonik/voidnodes-mud/issues?q=is%3Aissue+is%3Aopen+label%3Aready+label%3A%22help+wanted%22) · [Good first issues](https://github.com/eleanorkonik/voidnodes-mud/issues?q=is%3Aissue+is%3Aopen+label%3Aready+label%3A%22good+first+issue%22) · [Milestones](https://github.com/eleanorkonik/voidnodes-mud/milestones)
+- Check the thread even when a task says `ready`. A new claim can arrive before the next label update. You can claim by comment without permission to edit labels.
+- Maintainers use one priority (critical, high, normal, later), one effort (small, medium, large) and an area (engine, exploration, farming, interface, story or release). The Playable alpha milestone covers the first release. Deferred work goes in After alpha.
+- Move a task from `ready` to `claimed` on a claim and to `needs review` when a PR is ready. Use `blocked` for missing dependencies. Reserve `help wanted` and `good first issue` for available work. Remove availability labels on closure.
+- GitHub Actions runs discovery on Python 3.10 and 3.12 for PRs and pushes to main. Check both jobs before merging.
