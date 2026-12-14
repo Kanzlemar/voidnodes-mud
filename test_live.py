@@ -1,0 +1,166 @@
+"""Local TCP sessions with isolated saves and real command handlers."""
+import asyncio
+import io
+import json
+import random
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from unittest.mock import patch
+
+from engine import save, recruit
+from live import LiveGame, Session
+
+
+class LiveTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self):
+        self.addCleanup(random.setstate, random.getstate())
+        random.seed(0)
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        slots = patch.object(save, "SAVE_DIR", Path(tmp.name))
+        slots.start()
+        self.addCleanup(slots.stop)
+
+    def world(self, resume=False):
+        g = LiveGame()
+        with redirect_stdout(io.StringIO()):
+            if resume:
+                g.load("tuft")
+            else:
+                g.new_game()
+                g.cmd_skip([])
+        g.running = True
+        return Session(g)
+
+    async def start(self, session):
+        server = await asyncio.start_server(session.handle, "127.0.0.1", 0)
+        self.port = server.sockets[0].getsockname()[1]
+        self.session = session
+        self.clients = {}
+        self.addCleanup(server.close)
+        return server
+
+    async def connect(self, seat):
+        reader, writer = await asyncio.open_connection("127.0.0.1", self.port)
+        self.addCleanup(writer.close)
+        writer.write(f"{self.session.code} {seat}\n".encode())
+        text, prompt = json.loads(await asyncio.wait_for(reader.readline(), 5))
+        if prompt:
+            self.clients[seat] = (reader, writer)
+        return text + prompt
+
+    async def send(self, seat, line):
+        reader, writer = self.clients[seat]
+        writer.write((line + "\n").encode())
+        return "".join(json.loads(await asyncio.wait_for(reader.readline(), 5)))
+
+    async def leave(self, seat):
+        reader, writer = self.clients.pop(seat)
+        writer.write(b"leave\n")
+        self.assertEqual(await asyncio.wait_for(reader.read(), 5), b"")
+        writer.close()
+        await writer.wait_closed()
+
+    async def test_live_groups(self):
+        for size in (2, 3, 4):
+            seats = range(1, size + 1)
+            server = await self.start(self.world())
+            for n in seats:
+                self.assertIn("explorer", await self.connect(n))
+            self.assertIn("in use", await self.connect(1))
+            for n in seats:
+                self.assertIn("steward", await self.send(n, "switch steward"))
+            for n in seats:
+                self.assertIn("explorer", await self.send(n, "switch explorer"))
+            await self.send(1, "switch steward")
+            self.assertIn("explorer", await self.send(2, "look"))
+            await self.send(2, "switch steward")
+            replies = await asyncio.gather(self.send(1, "rest"), self.send(2, "rest"))
+            self.assertEqual(sum("did not run" in r for r in replies), 1)
+            self.assertEqual(self.session.game.state["day"], 2)
+            for n in seats:
+                await self.leave(n)
+            server.close()
+            await server.wait_closed()
+            server = await self.start(self.world(resume=True))
+            for n in seats:
+                role = "steward" if n <= 2 else "explorer"
+                self.assertIn(f"{role} · Day 2", await self.connect(n))
+                await self.leave(n)
+            server.close()
+            await server.wait_closed()
+
+    async def test_one_item_one_cost_and_rejoin(self):
+        s = self.world()
+        s.game.state["explorer_location"] = "skerry_landing"
+        motes = s.game.seed.motes
+        await self.start(s)
+        await self.connect(1)
+        await self.connect(2)
+        await asyncio.gather(*(self.send(n, "seek white steps") for n in (1, 2)))
+        self.assertEqual(s.game.seed.motes, motes - 1)
+        await self.send(1, "north")
+        await self.send(2, "look")
+        await asyncio.gather(*(self.send(n, "take feather") for n in (1, 2)))
+        self.assertEqual(s.game.explorer.inventory.count("wax_feather"), 1)
+        await self.leave(1)
+        await self.connect(1)
+        await self.send(1, "look")
+        self.assertEqual(s.game.explorer.inventory.count("wax_feather"), 1)
+        self.assertEqual(s.game.seed.motes, motes - 1)
+        await self.leave(1)
+        await self.leave(2)
+
+    async def test_disk_failure_discards_move(self):
+        s = self.world()
+        await self.start(s)
+        await self.connect(1)
+        await self.send(1, "switch steward")
+        with patch("os.replace", side_effect=OSError("full")):
+            self.assertIn("Save failed", await self.send(1, "rest"))
+        self.assertEqual(s.game.state["day"], 1)
+        self.assertEqual(self.world(True).game.state["day"], 1)
+        await self.leave(1)
+
+    def test_mid_talk_save_and_return(self):
+        s = self.world()
+        s.game.state["explorer_location"] = "skerry_landing"
+        s.turn("3", "seek dead ship", s.view("3"))
+        npc = s.game.current_room().npcs[0]
+        s.turn("3", "recruit " + npc, s.view("3"))
+        self.assertTrue(s.game.in_recruit)
+        old = s.game.recruit_state
+        s = self.world(True)
+        self.assertEqual(s.game.recruit_state["visited"], old["visited"])
+        self.assertIs(s.game.recruit_state["npc_data"], s.game.npcs_db[npc])
+        self.assertIn("Player 3", s.turn("2", "look", s.view("2")))
+        step = recruit.get_available_directions(old)[0]
+        s.turn("3", step, s.view("3"))
+        self.assertNotEqual(s.game.recruit_state["pos"], old["pos"])
+
+    def test_fight_keeps_its_seat_and_stress_after_reload(self):
+        s = self.world()
+        g = s.game
+        g.state["explorer_location"] = "df_cargo_bay"
+        with redirect_stdout(io.StringIO()):
+            g._start_combat("rat_swarm")
+        g.explorer.take_stress(2)
+        s.turn("2", "switch steward", s.view("2"))
+        s = self.world(True)
+        self.assertTrue(s.game.in_combat)
+        self.assertTrue(any(s.game.explorer.stress))
+        self.assertEqual(s.role("2"), "explorer")
+        self.assertIn("Player 2", s.turn("1", "switch steward", s.view("1")))
+
+    def test_role_routing_does_not_heal_or_change_the_day(self):
+        s = self.world()
+        s.game.explorer.take_stress(2)
+        s.game.steward.take_stress(2)
+        s.turn("1", "switch steward", s.view("1"))
+        s.turn("2", "look", s.view("2"))
+        s.turn("1", "look", s.view("1"))
+        self.assertTrue(any(s.game.explorer.stress))
+        self.assertTrue(any(s.game.steward.stress))
+        self.assertEqual(s.game.state["day"], 1)

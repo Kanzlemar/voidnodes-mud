@@ -75,4 +75,27 @@ Each player gets a number. The prompt shows whose turn it is.
 - `QUIT` saves the turn. Pick that world next time. If fewer people come
   back, set the new count. Use `PLAYERS 1` to play alone.
 
-For now, share one copy of the game. Two copies could save over each other.
+## Play live on one computer
+
+Open one window for the host. Run `python3 live.py host`. On Windows,
+use `py` in place of `python3`. Pick a live world or start one.
+Play the opening once. On day one, the host shows a code.
+
+1. Keep that window open. Each player opens a new terminal in the game folder.
+2. Run `python3 live.py join`. Pick a free number from 1 to 4. Type the code.
+   You won't see it as you type.
+3. Each player has a prompt. You share one home and two roles.
+   Use `SWITCH STEWARD` or `SWITCH EXPLORER`. Your friends keep their roles.
+   If two of you play the same role, you share its spot and pack.
+4. Take one step at a time. If a friend moves you or starts a new day,
+   check the new prompt. Your old move will not run.
+5. Type `LEAVE` to drop out. Join with the same number to come back.
+   A fight, talk, pack choice or boost can hold a turn. Use that seat
+   to finish it. A friend can take the seat once you leave.
+
+The host saves each move. To stop, press Ctrl-C in the host window.
+Run the host again and pick the world. Use the new code. Live games
+stay in `saves/live`, apart from games you play on one keyboard.
+
+This first version needs one computer. You see the world when you act.
+You do not see all the text from other players. Keep the code private.
