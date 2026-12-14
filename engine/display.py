@@ -405,6 +405,8 @@ def display_help(phase, seed_name="Tuft"):
         ("STATUS", "Show your character sheet"),
         ("MAP [zone/ALL]", "Show the zone map"),
         ("SWITCH FOCUS TO <name>", "Play as the other person"),
+        ("PLAYERS <1-4>", "Set the group size. PLAYERS shows whose turn it is."),
+        ("PASS [number]", "Pass your turn. PASS 2 picks player 2."),
         ("SAVE", "Save the game"),
         ("QUIT", "Save and exit"),
         ("HELP", "Show this help"),
