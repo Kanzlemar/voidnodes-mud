@@ -60,3 +60,19 @@ CROSS 1 WITH 2
 ```
 
 Each new seed has a tag. Use the tag you see. For the first seed, try `PROBE S001`, then `PLANT S001 1`. Use `PROBE PLOT 1` to check its traits. Type `REST` to let a day pass. Check the plot each day. When the crop is ripe, type `HARVEST`.
+
+## Share one keyboard
+
+Once day one starts, type `PLAYERS 3` for three people. Pick 2, 3 or 4.
+Each player gets a number. The prompt shows whose turn it is.
+
+- `PASS` gives the next player your turn. Use `PASS 2` to pick player 2.
+  You stay in the same spot. Time stands still.
+- `SWITCH STEWARD` or `SWITCH EXPLORER` lets you take the other role.
+  It is still your turn. You can all play the same role.
+- `PLAYERS` shows the turn, role and place. Finish a fight or a choice first
+  if you want to pass.
+- `QUIT` saves the turn. Pick that world next time. If fewer people come
+  back, set the new count. Use `PLAYERS 1` to play alone.
+
+For now, share one copy of the game. Two copies could save over each other.

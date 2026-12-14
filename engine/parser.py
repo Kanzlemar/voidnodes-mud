@@ -70,6 +70,8 @@ COMMANDS = {
     "skip":      {"phases": ["prologue"], "args": "none"},
     "bond":      {"phases": ["explorer", "steward", "prologue"], "args": "none"},
     "give":      {"phases": ["explorer", "steward", "prologue"], "args": "required"},
+    "players":   {"phases": None, "args": "optional"},
+    "pass":      {"phases": None, "args": "optional"},
     "switch":    {"phases": ["explorer", "steward", "prologue"], "args": "required"},
     # All gameplay commands — narrative guards in handlers replace phase gating
     "attack":    {"args": "required"},

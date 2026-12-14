@@ -346,6 +346,8 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
 
             print()
 
+        if "shared_turns" in self.state:
+            self._show_turn()
         if self.in_combat:
             display.warning("You are still in a fight. Try ATTACK or RETREAT.")
         if self.in_compel and self.compel_data:
@@ -354,6 +356,9 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         while self.running:
             try:
                 phase = self.state["current_phase"]
+                if "shared_turns" in self.state:
+                    seat = self.state["shared_turns"]["active"]
+                    print(f"Player {seat} · {phase} ", end="")
                 raw = input(display.prompt(phase))
 
                 # Naming the world seed — capture raw input instead of parsing
@@ -386,6 +391,12 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                     display.seed_speak("Open your eyes.")
                     continue
 
+                # Handle a handoff once, outside repeats and pending choices.
+                repeat, cmd_raw = _parse_repeat_prefix(raw)
+                if cmd_raw.strip() and cmd_raw.split(None, 1)[0].lower() in ("pass", "players"):
+                    self.handle_command(*parser.parse(cmd_raw))
+                    continue
+
                 # Compel prompt — intercept before recruit/parser
                 if self.in_compel:
                     self._handle_compel_input(raw.strip())
@@ -400,9 +411,6 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                 if self.in_social_encounter:
                     self._handle_social_encounter_input(raw.strip())
                     continue
-
-                # Repeat prefix: "x5 scavenge" or "5x scavenge"
-                repeat, cmd_raw = _parse_repeat_prefix(raw)
 
                 cmd, args = parser.parse(cmd_raw)
 
@@ -468,7 +476,7 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                 display.narrate("You reach out. Only the thread is near.")
                 return
         # Clear overflow confirmation if doing anything other than picking up the same item
-        if cmd != "take":
+        if cmd not in ("take", "pass", "players"):
             self._overflow_confirmed = None
 
         # Handle hyphenated commands that can't be method names
@@ -738,6 +746,63 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
         else:
             display.seed_speak(f"Ready to shift? Tell me to focus on {self.explorer_name}.")
             display.info(f"  Type SWITCH FOCUS TO {self.explorer_name.upper()}.")
+
+    def _show_turn(self):
+        turns = self.state.get("shared_turns")
+        if not turns:
+            display.info("One player.")
+            return
+        room = self.current_room()
+        role = self.state["current_phase"]
+        display.info(f"Player {turns['active']} of {turns['count']} · {role} · {room.name}")
+        if self.pending_invoke_bonus:
+            display.info("You still have a boost for your next roll.")
+
+    def _can_pass(self):
+        if self.state["current_phase"] == "prologue":
+            display.error("Wait till day one to share a turn.")
+        elif self.in_combat:
+            display.error("Wait till the fight ends.")
+        elif self.in_recruit or self.in_compel or self.in_social_encounter:
+            display.error("Finish this choice first.")
+        elif getattr(self, "_overflow_confirmed", None):
+            display.error("Your pack is full. Finish your choice first.")
+        else:
+            return True
+        return False
+
+    def cmd_players(self, args):
+        if not args:
+            self._show_turn()
+            return
+        if len(args) != 1 or args[0] not in ("1", "2", "3", "4"):
+            display.error("Use PLAYERS with a number from 1 to 4.")
+            return
+        if not self._can_pass():
+            return
+        count = int(args[0])
+        active = self.state.get("shared_turns", {}).get("active", 1)
+        if count == 1:
+            self.state.pop("shared_turns", None)
+        else:
+            self.state["shared_turns"] = {
+                "count": count, "active": active if active <= count else 1,
+            }
+        self._show_turn()
+
+    def cmd_pass(self, args):
+        if not self._can_pass():
+            return
+        turns = self.state.get("shared_turns")
+        if not turns:
+            display.error("You play alone. Use PLAYERS 2 to share.")
+            return
+        count = turns["count"]
+        if args and (len(args) != 1 or args[0] not in ("1", "2", "3", "4")[:count]):
+            display.error(f"Pick a player from 1 to {count}.")
+            return
+        turns["active"] = int(args[0]) if args else turns["active"] % count + 1
+        self._show_turn()
 
     def cmd_switch(self, args):
         if self.in_combat:
