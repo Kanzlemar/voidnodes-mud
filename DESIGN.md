@@ -113,3 +113,32 @@ Ask each player **“What did you decide? What changed? What would you try next?
 ### Later, let worlds trade
 
 Friends can keep separate worlds, each with its own skerry, history and pace. A persistent server could let them arrange occasional trades. Think of a friend offering a seed from a line they have tended for months. Keep the line's traits and origin intact when it changes hands. A household that never trades should still be able to enjoy the full core loop.
+
+## 12. What we borrow from other games and books
+
+Use these as design questions when shaping a feature. The examples are ideas to test. The [issue queue](https://github.com/eleanorkonik/voidnodes-mud/issues/1) tracks what we are building.
+
+| Inspiration | What to try in Voidnodes |
+| --- | --- |
+| **RimWorld** | Let small choices add up to a story people retell. A storm ruins the hay. The steward opens the orchard to the flock. Come spring, the trees bear the marks of that choice. |
+| **Stardew Valley** | Give the skerry a daily rhythm and long projects. A player with ten minutes can mend a gate and see how the lambs are doing. A player with a month can shape a flock. |
+| **Imperian** | Give companions practical jobs in a text world. A hound can follow a scent, an eagle can scout, and a horse can bring a heavy find home. Let the player decide which help to take. |
+| **Lusternia** | Give each place its own customs, voices and loyalties. Let a stranger learn what a bell means by watching who stops work when it rings. |
+| **World of Tanks** | Make a specialist valuable through position, timing and teamwork. A scout who finds a safe pass can save the entire trip. Show how the scout helped even when someone else brings home the prize. |
+| **Pokémon** | Make discovery and attachment last. Let a player recognize an unusual trait, choose a pair and follow a family line. Give them a good reason to take an old favorite out again. |
+| **Wurm Unlimited** | Let work leave a mark on the land. A path cut last week makes today's heavy haul easier. The materials a player chose still matter after the job is done. |
+| **Alice Roberts, *Tamed*** | Ask how living together changes both sides. People keep seed from plants that hold their grain. Over time, those plants change when the household harvests and how it stores food. |
+
+### Test the influences together
+
+Start with a real choice. The family has enough winter feed for one more animal. One sheep grows fine wool. Another thrives on poor grass. A third is the last of a line a child has tended for weeks. Can a new pasture, a change of plans or a good trip into the void make room for another? Let the answer depend on what this household has done.
+
+### Can we leave each other a note?
+
+The original game let the seed [switch focus without passing a day](https://github.com/eleanorkonik/voidnodes-mud/commit/59807203fcc85f80dff04519acbece2b9ea3955a). An [early change to homecomings](https://github.com/eleanorkonik/voidnodes-mud/commit/2028ffbb61799c584d9e78f50f3f71ae809ab1f4) anticipated two people playing at different times. Preserve that freedom when testing handoffs.
+
+One possible experiment is a shared skerry log. The steward leaves a line before closing the game.
+
+> I fixed the gate. We still need wool. I left you the cart.
+
+The explorer can read it later at the prompt. Test whether a note helps the next person decide what to do without making them read a whole session. Keep it optional, inside the shared world, out of playtest logs and free of pop-ups. Try this with one save before deciding whether live messages would add anything.
