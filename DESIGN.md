@@ -73,7 +73,7 @@ Test with temporary worlds. Check an older save and a fresh one. Play past the r
 
 A command that seems obvious to a first-time player is evidence about the writing and the parser. Reproduce the exact moment. Try a small fix, then test a nearby command that should behave differently.
 
-Keep playtest logging opt-in. Respect the limits of the record. An unknown action marked `other` cannot tell us what someone typed. A command that ran may still have confused them. Use synthetic examples in public issues and tests. Keep private logs, player details, and real saves out of the repository.
+The private playtest terminal starts with logging on. Show a short note in the terminal. Let players check with PLAYTEST and stop with PLAYTEST OFF. Remember that choice in the browser until PLAYTEST ON. Log only game actions from a fixed list, room, role, result, time, turn and a random session ID. Keep raw text, names, chat and saves out of the log. Respect the limits of the record. An unknown action marked `other` cannot tell us what someone typed. A command that ran may still have confused them. Use synthetic examples in public issues and tests. Keep private logs, player details, and real saves out of the repository.
 
 ## 11. Let one to four people play either side
 
