@@ -19,8 +19,11 @@ class FarmingMixin:
         display.info(f"Try PROBE {tag.upper()} or PLANT {tag.upper()}.")
         return tag
 
-    def _use_seed(self, char, tag):
-        char.remove_from_inventory(tag)
+    def _use_seed(self, char, tag, room=None):
+        if room is None:
+            char.remove_from_inventory(tag)
+        else:
+            room.remove_item(tag)
         if self.state["seed_packets"].pop(tag, None) is not None:
             self.specimens_db.pop(tag)
 
@@ -56,17 +59,20 @@ class FarmingMixin:
                 return
             specimen_target = " ".join(args[:-1]).lower()
 
-        # Find specimen in inventory
+        # Prefer the pack. Loose plants can go straight into this garden.
         char = self.current_character()
-        found_id = None
-        for item_id in char.inventory:
-            spec = self.specimens_db.get(item_id)
-            if spec and (specimen_target in spec["name"].lower() or specimen_target == item_id):
-                found_id = item_id
+        room = self.current_room()
+        sources = [(None, char.inventory)]
+        if room and room.id in self.skerry.gardens:
+            sources.append((room, room.items))
+        for source, items in sources:
+            found_id = next((key for key in items if key in self.specimens_db and
+                             (key == specimen_target or
+                              specimen_target in self.specimens_db[key]["name"].lower())), None)
+            if found_id:
                 break
-
-        if not found_id:
-            display.error(f"No specimen '{specimen_target}' in your inventory.")
+        else:
+            display.error("You have no such plant here.")
             return
 
         plots = self._current_garden_plots()
@@ -78,11 +84,11 @@ class FarmingMixin:
         target_plot = None
         if plot_id is not None:
             target_plot = self.skerry.get_plot(plot_id)
-            if not target_plot:
+            if not target_plot or (source is not None and target_plot not in plots):
                 display.error(f"No plot {plot_id}.")
                 return
             if target_plot.get("plant"):
-                display.error(f"Plot {plot_id} is already occupied. UPROOT it first.")
+                display.error(f"Plot {plot_id} is full.")
                 return
         else:
             for p in plots:
@@ -90,12 +96,12 @@ class FarmingMixin:
                     target_plot = p
                     break
             if not target_plot:
-                display.error("All plots are occupied. UPROOT one first.")
+                display.error("All plots are full.")
                 return
 
         if farming.plant_specimen(target_plot, found_id, self.state["day"], self.specimens_db):
             spec = self.specimens_db[found_id]
-            self._use_seed(char, found_id)
+            self._use_seed(char, found_id, room=source)
             display.success(f"Planted {spec.get('name', found_id)} in plot {target_plot['id']}.")
             self._log_event("specimen_planted", comic_weight=2,
                             specimen=spec.get("name", found_id),

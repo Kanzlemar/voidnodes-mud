@@ -199,8 +199,10 @@ def _migrate_state(state):
                 room["description"] = room["description"].replace("Four lights", "Five lights")
     # Zone unloading
     state.setdefault("unloaded_zones", [])
-    # Ensure basic_tools and bandages recipes are known
-    for recipe_id in ("basic_tools", "bandages"):
+    # Older worlds carry their own recipe book.
+    if "vine_rope" not in state.setdefault("recipes", {}):
+        state["recipes"]["vine_rope"] = load_data_file("recipes.json")["vine_rope"]
+    for recipe_id in ("basic_tools", "bandages", "vine_rope"):
         if recipe_id not in state.get("discovered_recipes", []):
             state.setdefault("discovered_recipes", []).append(recipe_id)
     # Farming system fields
@@ -465,7 +467,7 @@ def new_game_state():
         "steward_name": "Miria",
         "world_seed_name": seed_name,
         "recruited_npcs": [],
-        "discovered_recipes": ["rope", "torch", "basic_tools", "bandages"],  # Start knowing basic recipes
+        "discovered_recipes": ["rope", "torch", "basic_tools", "bandages", "vine_rope"],  # Start knowing basic recipes
         "zones_cleared": 0,
         "consequence_meta": {},  # {char_sev_idx: {taken_at: N, cure: item_id}}
         "beacons": {},  # {zone_id: entry_room_id}

@@ -8,6 +8,15 @@
         "skill": "Crafts",
         "description": "Braid fabric and coat with resin for a strong, flexible rope."
     },
+    "vine_rope": {
+        "id": "vine_rope",
+        "name": "Vine Rope",
+        "materials": {"plant_fiber": 2},
+        "result": "rope",
+        "difficulty": -2,
+        "skill": "Crafts",
+        "description": "Twist two strips of plant fiber into rope."
+    },
     "torch": {
         "id": "torch",
         "name": "Torch",
