@@ -40,6 +40,25 @@ class AlphaTests(unittest.TestCase):
         self.g.explorer.add_to_inventory(self.art)
         self.g._move_artifact(self.art, "inventory", "explorer")
 
+    def test_typo_matches_terminal_once_and_survives_reload(self):
+        typo = "Frobnicate this"
+        message = f"Unknown command: {typo}. Type HELP for commands."
+        day = self.g.state["day"]
+        with redirect_stdout(io.StringIO()) as direct:
+            self.g.handle_command(*parser.parse(typo))
+        self.assertIn(message, direct.getvalue())
+        with patch("builtins.input", side_effect=["3x " + typo, "quit"]):
+            with redirect_stdout(io.StringIO()) as terminal:
+                self.g.run()
+        self.assertEqual(terminal.getvalue().count(message), 1)
+        slot = save._slot_name_for(self.g.state["world_seed_name"])
+        resumed = Game()
+        resumed.load(slot)
+        self.assertEqual(resumed.state["day"], day)
+        with redirect_stdout(io.StringIO()) as after:
+            resumed.handle_command(*parser.parse(typo))
+        self.assertEqual(after.getvalue(), direct.getvalue())
+
     def test_skip_and_early_quit_preserve_saves(self):
         self.g.state["day"] = 12
         self.play("save")

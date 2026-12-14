@@ -410,7 +410,8 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
                     continue
 
                 if cmd == "unknown":
-                    display.error(f"Unknown command: {args[0]}. Type HELP for commands.")
+                    # Report a typo once, outside repeat and tutorial hooks.
+                    self.handle_command(cmd, args)
                     continue
 
                 if not parser.is_valid_for_phase(cmd, phase):
@@ -455,6 +456,10 @@ class Game(CombatMixin, MovementMixin, ItemsMixin, NpcsMixin, ArtifactsMixin,
 
     def handle_command(self, cmd, args):
         """Route a parsed command to its handler."""
+        if cmd == "unknown":
+            detail = f": {args[0]}" if args else ""
+            display.error(f"Unknown command{detail}. Type HELP for commands.")
+            return
         if self.state.get("tutorial_step") == "awakening" and not self.state.get("tutorial_complete"):
             if cmd == "look":
                 display.narrate("A green thread beats against your wrist.")
