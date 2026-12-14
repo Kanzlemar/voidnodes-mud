@@ -147,6 +147,14 @@ def parse(raw_input):
     if parts in (["open", "eyes"], ["open", "my", "eyes"], ["open", "your", "eyes"]):
         return "look", []
 
+    # Keep DIG 1 for uprooting. DIG A GARDEN makes the hand-dug plot.
+    if verb == "dig" and args:
+        words = args[1:] if args[0] == "a" else args
+        if words[:1] == ["garden"]:
+            return "build", ["small"] + words
+        if words[:2] == ["small", "garden"]:
+            return "build", words
+
     # Handle multi-word commands: "cross pollinate" / "cross-pollinate" → "cross-pollinate"
     if verb == "cross" and args and args[0] == "pollinate":
         return "cross-pollinate", args[1:]

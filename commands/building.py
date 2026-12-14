@@ -81,6 +81,8 @@ class BuildingMixin:
         # Buildable structures
         if self.skerry.expandable:
             build_lines = []
+            if not self.skerry.gardens and any(t["id"] == "skerry_garden" for t in self.skerry.expandable):
+                build_lines.append("    Small Garden — Dig one plot by hand. No tools needed.")
             for tmpl in self.skerry.expandable:
                 reqs = tmpl.get("requires", {})
                 # Hide structures the seed hasn't unlocked yet
@@ -169,6 +171,10 @@ class BuildingMixin:
             if inv_counts.get(mat, 0) < needed:
                 mat_name = self.items_db.get(mat, {}).get("name", mat.replace("_", " ").title())
                 missing.append(f"{needed}x {mat_name} (have {inv_counts.get(mat, 0)})")
+
+        if (missing and target == "rope" and recipe["id"] == "rope"
+                and inv_counts.get("plant_fiber", 0) >= 2):
+            return self.cmd_craft(["vine", "rope"])
 
         if missing:
             display.error(f"Missing materials: {', '.join(missing)}")
@@ -396,6 +402,18 @@ class BuildingMixin:
                 display.success(f"  {npc['name']}'s mood improves to content.")
             return
 
+        # A first plot can be dug alone. Keep the full garden template for later.
+        small = args[:2] == ["small", "garden"]
+        if small:
+            if self.state["current_phase"] != "steward" or self.current_room().zone != "skerry":
+                display.error("You can dig a small garden at home as the steward.")
+                return
+            if self.skerry.gardens or self.skerry.has_structure("garden"):
+                display.error("You have a garden. You can make it bigger.")
+                return
+            args = args[1:]
+            target = " ".join(args)
+
         # Match structure name, then parse optional location
         matched_tmpl = None
         location_words = []
@@ -425,6 +443,10 @@ class BuildingMixin:
             return
 
         tmpl = matched_tmpl
+        if small:
+            tmpl = dict(tmpl, name="Small Garden", requires={}, garden_level=-1,
+                        description="Flat stones ring one patch of soft dirt. Warm roots glow below.",
+                        garden={"plots": [farming.make_empty_plot(1)], "max_plots": 1})
 
         # Check if player can afford it
         inv_counts = self._inventory_counts(self.steward)
@@ -438,6 +460,8 @@ class BuildingMixin:
 
         if not can:
             display.error(f"Can't build {tmpl['name']}: {reason}")
+            if tmpl["id"] == "skerry_garden" and not self.skerry.gardens:
+                display.info("You can dig a small garden by hand.")
             return
 
         # Garden: only allow building a new one when all existing gardens are at max
@@ -513,6 +537,11 @@ class BuildingMixin:
         # First patch of soil
         if "garden" in tmpl.get("structures", []):
             display.narrate("The soil is dark and warm.")
+            if small:
+                new_room.items.extend(["tangle_vine_cutting", "feral_tuber"])
+                display.narrate("You turn up a vine and a tuber. Both lie by the plot.")
+                display.narrate("The vine grows fast. Its strands twist into rope.")
+                display.narrate("The tuber takes time. Its roots grow back.")
 
         # Workshop walkthrough on first build
         if "workshop" in tmpl.get("structures", []):
@@ -709,6 +738,14 @@ class BuildingMixin:
     # Garden upgrades are special: they apply to whichever garden room the
     # player is standing in. The room_id is resolved dynamically.
     GARDEN_UPGRADE_TIERS = {
+        -1: {
+            "name": "Garden",
+            "new_plots": 3,
+            "cost": {"basic_tools": 1},
+            "dc": 0,
+            "skill": "Crafts",
+            "description": "Use tools to dig three more plots.",
+        },
         0: {
             "name": "Expanded Garden",
             "new_plots": 5,  # 4 → 9
@@ -998,6 +1035,7 @@ class BuildingMixin:
 
         # Update room name/description
         _GARDEN_DESCRIPTIONS = {
+            "Garden": "Four beds of dark soil lie in a row. Warm roots glow below.",
             "Expanded Garden": "More raised beds stretch across the turned earth, separated by narrow irrigation channels that glow faintly with root-light. The garden is starting to look like it could actually feed people.",
             "Terraced Garden": "Stone-terraced beds climb in tiers, each bordered by metal-framed trellises. The drainage channels run clean. The soil here is darker, richer — the world seed's roots run deeper.",
             "Grand Garden": "Crystal-lit growing beds spread across the full clearing, fed by deep root channels that pulse with green-gold light. Every square inch is cultivated. The air is warm and humid, heavy with the smell of growth.",

@@ -254,7 +254,13 @@ class ExamineMixin:
 
         if target == "stores":
             if not self.skerry.has_structure("storehouse"):
-                display.error("No storehouse built yet. Build one to track food stores.")
+                if not self.skerry.food_stores:
+                    display.error("You have no food stored yet.")
+                    return
+                display.header("Food at home")
+                for batch in self.skerry.food_stores:
+                    name = batch.get("name") or batch["item_id"].replace("_", " ")
+                    print(f"  {name} x{batch['quantity']}")
                 return
             population = 2 + len(self.state.get("recruited_npcs", []))
             display.display_food_stores(self.skerry.food_stores, population, self.state["day"])
