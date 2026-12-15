@@ -147,6 +147,11 @@ def parse(raw_input):
     if parts in (["open", "eyes"], ["open", "my", "eyes"], ["open", "your", "eyes"]):
         return "look", []
 
+    if verb == "tie" and args[:2] == ["rope", "to"] and len(args) > 2:
+        return "use", ["rope", "on"] + args[2:]
+    if verb == "pull" and args in (["basket"], ["the", "basket"], ["loop"], ["the", "loop"]):
+        return "take", args
+
     # Keep DIG 1 for uprooting. DIG A GARDEN makes the hand-dug plot.
     if verb == "dig" and args:
         words = args[1:] if args[0] == "a" else args
