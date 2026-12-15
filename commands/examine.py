@@ -28,6 +28,9 @@ class ExamineMixin:
             display.error("You're nowhere. That's concerning.")
             return
 
+        if self._salt_pool(target):
+            return
+
         # Examine self
         if target in ("self", "me", "myself"):
             char = self.current_character()
@@ -537,6 +540,9 @@ class ExamineMixin:
 
         target = " ".join(args).lower()
         room = self.current_room()
+
+        if self._salt_pool(target):
+            return
 
         # Check artifacts at this location
         for art_id, art in self._artifacts_in_room(room.id):

@@ -104,6 +104,11 @@ def display_room(room, game_state):
     """Display a full room description with contents."""
     room_name(room.name)
     room_desc(room.description)
+    if room.id == "ws_shore":
+        if game_state.get("basket_raised"):
+            narrate("A torn net hangs on the rocks. The pool is still.")
+        else:
+            narrate("A basket bobs in the pool. A loop sticks up from the lid.")
     if room.id == "skerry_landing":
         feather = game_state.get("artifacts_status", {}).get("wax_feather")
         if feather == "kept":

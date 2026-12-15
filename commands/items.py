@@ -38,6 +38,33 @@ class ItemsMixin:
         # Always show personal capacity, not the generous skerry limits
         display.display_slot_usage(used, dict(char.slot_capacity))
 
+    def _salt_pool(self, target, *, take=False, rope=None):
+        """Handle the shore fixture. Leave loose loot to normal TAKE rules."""
+        room = self.current_room()
+        if not room or room.id != "ws_shore":
+            return False
+        target = target.removeprefix("at ").removeprefix("the ")
+        if target in ("net", "torn net", "rocks") and not rope:
+            display.narrate("The net is stuck fast on the rocks.")
+            return True
+        if target not in ("pool", "salt pool", "basket", "loop", "lid", "water"):
+            return False
+        if self.state.get("basket_raised"):
+            display.narrate("The basket is gone. You see your face in the pool.")
+        elif rope:
+            self.current_character().remove_from_inventory(rope)
+            self.state["basket_raised"] = True
+            room.add_item("basic_tools")
+            display.narrate("You catch the loop. You pull hard. The rope snaps!")
+            display.narrate("The lid flies off. A set of tools lands on the sand.")
+            display.narrate("The tide takes the basket out to sea.")
+        elif take:
+            display.narrate("You reach out. The loop slips past your hand.")
+        else:
+            display.narrate("The basket is just out of reach. A big loop swings on its lid.")
+            display.narrate("A torn net holds it near the rocks. You hear a clink.")
+        return True
+
     def cmd_take(self, args):
         if not args:
             display.error("Take what?")
@@ -45,6 +72,9 @@ class ItemsMixin:
 
         target = " ".join(args).lower()
         room = self.current_room()
+
+        if self._salt_pool(target, take=True):
+            return
 
         # GET ALL / TAKE ALL — grab all loose items and specimens (not artifacts/fixtures)
         if target == "all":
@@ -392,6 +422,8 @@ class ItemsMixin:
         if use_target and room:
             item_id_q, item_q = self._find_entity(char.inventory, item_part, self.items_db)
             if item_id_q:
+                if masterwork.base_id(item_id_q) == "rope" and self._salt_pool(use_target, rope=item_id_q):
+                    return
                 # Lira stops you from burning her biodome if she's still living here
                 if self._lira_blocks_torch(item_id_q, room):
                     return
