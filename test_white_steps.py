@@ -43,7 +43,7 @@ class WhiteStepsTests(unittest.TestCase):
         self.play("switch steward", "build small garden north of junkyard", "north", "plant vine", "rest", "rest", "rest", "harvest", "craft rope")
         self.play("south", "west", "give rope to explorer", "switch explorer")
         self.play("east", "south", "seek white steps")
-        self.assertIn(self.g.current_room().id, ["white_steps", "ws_shore", "ws_loft"])
+        self.assertEqual(self.g.current_room().id, "ws_shore")
         
         # First pass choice: look at basket, probe pool, pull basket, use rope on basket
         self.assertIn("loop", self.play("look at the basket"))
@@ -51,17 +51,19 @@ class WhiteStepsTests(unittest.TestCase):
         self.assertIn("hand", self.play("pull the basket"))
         self.play("use rope on basket")
         self.assertIn("basic_tools", self.g.current_room().items)
-        
-        # Reload to ensure state changes persisted properly at home
+        self.assertNotIn("rope", self.g.explorer.inventory)
+        self.play("north", "take feather", "south", "take tools", "seek home")
+        self.play("keep feather", "north", "north", "give tools to steward")
         self.reload()
-        self.play("take tools", "seek home", "north", "north", "give tools to steward")
-        self.assertIn("basic_tools", self.g.steward.inventory)
+        self.assertEqual(self.g.steward.inventory.count("basic_tools"), 1)
+        self.play("south", "south")
+        self.assertIn("by the fire", self.play("look"))
 
     def test_white_steps_alternate_choice(self):
         self.play("switch steward", "build small garden north of junkyard", "north", "plant vine", "rest", "rest", "rest", "harvest", "craft rope")
         self.play("south", "west", "give rope to explorer", "switch explorer")
         self.play("east", "south", "seek white steps")
-        self.assertIn(self.g.current_room().id, ["white_steps", "ws_shore", "ws_loft"])
+        self.assertEqual(self.g.current_room().id, "ws_shore")
         self.assertIn("basket", self.play("look"))
         self.assertIn("clink", self.play("probe pool"))
         self.play("tie rope to the loop")
