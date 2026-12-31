@@ -68,4 +68,6 @@ class WhiteStepsTests(unittest.TestCase):
         self.assertIn("clink", self.play("probe pool"))
         self.play("tie rope to the loop")
         self.reload()
+        self.assertEqual(self.g.current_room().id, "ws_shore")
+        self.assertNotIn("basic_tools", self.g.steward.inventory)
         self.assertIn("bell", self.play("look"))
