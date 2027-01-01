@@ -59,6 +59,8 @@ class WhiteStepsTests(unittest.TestCase):
         self.play("south", "south")
         self.assertIn("by the fire", self.play("look"))
     def test_white_steps_alternate_choice(self):
+        self.play("switch steward", "build small garden north of junkyard", "north", "plant vine", "rest", "rest", "rest", "harvest", "craft rope")
+        self.play("south", "west", "give rope to explorer", "switch explorer")
         self.play("east", "south", "seek white steps")
         self.assertEqual(self.g.current_room().id, "ws_shore")
         self.assertIn("basket", self.play("look"))
