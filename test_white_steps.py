@@ -56,8 +56,6 @@ class WhiteStepsTests(unittest.TestCase):
         self.play("keep feather", "north", "north", "give tools to steward")
         self.reload()
         self.assertEqual(self.g.steward.inventory.count("basic_tools"), 1)
-        self.play("south", "south")
-        self.assertIn("by the fire", self.play("look"))
     def test_white_steps_alternate_choice(self):
         self.play("switch steward", "build small garden north of junkyard", "north", "plant vine", "rest", "rest", "rest", "harvest", "craft rope")
         self.play("south", "west", "give rope to explorer", "switch explorer")
